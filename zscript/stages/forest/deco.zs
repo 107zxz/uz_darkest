@@ -66,7 +66,8 @@ class BigClock : Actor {
 	
 	States {
 	SPAWN:
-		CLCK A -1;
+		TNT1 A -1;
+		CLCK ABCD 20;
 		Loop;
 	}
 }

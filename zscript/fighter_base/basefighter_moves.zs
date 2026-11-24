@@ -3,7 +3,7 @@ const FRAME_DELTA = 0.5833333333;
 // These are damage values, not tic durations; keep gameplay damage unchanged.
 const HITSTUN_LIGHT = 3;
 const HITSTUN_MEDIUM = 5;
-const HITSTUN_HEAVY = 7;
+const HITSTUN_HEAVY = 6;
 
 
 enum MoveFlags {

@@ -15,7 +15,7 @@ GameInfo {
 }
 
 DoomEdNums {
-	12001 = Maple
+	12001 = Lilya
 	12002 = Fetch
 	12003 = Abbey
 	12004 = Mishka
@@ -43,13 +43,13 @@ Skill Default {
 
 DefaultMap {
     PixelRatio = 1.0
-    Sky1 = "SKY1A"
+    Sky1 = "SKY1A0"
 	SkyStretch
 }
 
 Map MAP01 "pee" {
     fogdensity = 32
-    fade = "6666BB"
+    fade = "0"
     skyfog = 0
     thickfogdistance = 512
     thickfogmultiplier = 1

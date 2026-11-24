@@ -228,19 +228,21 @@ class BlankBar : BaseStatusBar {
 		Fill(color(255,255,128,0),0,72,enemyhealth * HPSCALE,14,DI_SCREEN_CENTER_TOP|DI_ITEM_LEFT_TOP);
 		
 		// Supermeter
-		DrawImage("textures/MeterSplash.resprite", (10,-20), DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM, 0.5,(-1,-1),(1,0.5));
-		DrawImage("textures/MeterSplash.resprite", (-10,-20), DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM|DI_MIRROR, 0.5,(-1,-1),(1,0.5));
+// 		DrawImage("textures/MeterSplash.resprite", (10,-20), DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM|DI_MIRROR, 0.5,(-1,-1),(1,0.5));
+// 		DrawImage("textures/MeterSplash.resprite", (-10,-20), DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM, 0.5,(-1,-1),(1,0.5));
 		
 		DrawImage("textures/uibarsback.ase", (10, 0), DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM, 1.0, (-1,-1),(0.75,0.75));
 		DrawImage("textures/uibarsback.ase", (-10, 0), DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM|DI_MIRROR, 1.0, (-1,-1),(0.75,0.75));
 
 		float p1meter = 80;
-		Fill(color(255,167, 229, 216),12,-38,275*0.75-2,16,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
-		Fill(color(255,91, 156, 228),12,-26,275*0.75-2,4,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
+		Fill(color(255,167, 229, 216),12,-38,275*0.9-2,16,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
+		Fill(color(255,91, 156, 228),12,-26,275*0.9-2,4,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
 		
-		Fill(color(255,167, 229, 216),-12,-38,-275*0.75+2,16,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
-		Fill(color(255,91, 156, 228),-12,-26,-275*0.75+2,4,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
+		Fill(color(255,167, 229, 216),-12,-38,-275*0.9+2,16,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
+		Fill(color(255,91, 156, 228),-12,-26,-275*0.9+2,4,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
 
+		DrawString(trainingFont, "99", (275,-37), DI_SCREEN_CENTER_TOP|DI_ITEM_TOP, Font.CR_CYAN,1,-1,4);
+		
 		DrawImage("textures/uieclipse.ase", (0, 20), DI_SCREEN_CENTER_TOP|DI_ITEM_TOP, 1.0);
 		DrawString(trainingFont, "99", (-26,67), DI_SCREEN_CENTER_TOP|DI_ITEM_TOP, Font.CR_ORANGE,1,-1,4,(3,3));
 		

@@ -9,7 +9,7 @@ extend class BaseFighter {
 			
 			
 			// Player 2 uses the blue translation.
-			A_SetTranslation("BluueAbbey");
+// 			A_SetTranslation("BluueAbbey");
 		}
 		
 		// TODO: DEBUG CODE: REMOVE THIS

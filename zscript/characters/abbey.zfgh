@@ -133,9 +133,9 @@ class Abbey : BaseFighter {
 	J5H:
 	EBJP A 7;
 	EBJH A 14 {
-		HitLine(64,(0,0),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
-		HitLine(64,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
-		HitLine(64,(0,16),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5));
+		HitLine(52,(0,0),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
+		HitLine(52,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
+		HitLine(52,(0,16),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5));
 	}
 	Goto JUMP;
 	
