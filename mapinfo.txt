@@ -31,6 +31,8 @@ DoomEdNums {
 	10011 = Tentacle
 	10012 = Tentacle2
 	10006 = BigClock
+	
+	10007 = MoonCore
 }
 
 Episode MAP01 {

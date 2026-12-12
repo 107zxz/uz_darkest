@@ -71,3 +71,16 @@ class BigClock : Actor {
 		Loop;
 	}
 }
+
+class MoonCore : Actor {
+	Default {
+		+BRIGHT;
+		Scale 0.2;
+	}
+	
+	States {
+	SPAWN:
+		MOGN BCDCDEEEEEEEE 8;
+		Loop;
+	}
+}
