@@ -12,6 +12,7 @@ class BlankBar : BaseStatusBar {
 	
 	int p1rounds;
 	int p2rounds;
+	int matchWinner;   // pIdx, or -1 (see MatchState.Winner)
 
 	override void Init() {
 		Super.Init();
@@ -20,13 +21,7 @@ class BlankBar : BaseStatusBar {
 	}
 	
 	void UpdateChain(BaseFighter p, bool rightSide) {
-		int comboLength = 0;
-		if (p.combo != null)
-			comboLength = p.combo.hits;
-		int comboChain = 1;
-		if (p.combo != null)
-			comboChain = p.combo.chain;
-			
+		int comboLength = p.combo != null ? p.combo.hits : 0;
 		if (comboLength > 1) {
 			if (rightSide) chainFade2 = 1.0;
 			else chainFade = 1.0;
@@ -98,6 +93,7 @@ class BlankBar : BaseStatusBar {
 		if (!session) {
 			screenFadeIn = 10;
 			rematchScreen = false;
+			matchWinner = -1;
 			return;
 		}
 
@@ -107,24 +103,34 @@ class BlankBar : BaseStatusBar {
 		p2rounds = session.RoundsWon(p2.pIdx);
 		p1rematch = session.WantsRematch(p1.pIdx);
 		p2rematch = session.WantsRematch(p2.pIdx);
+		matchWinner = session.MatchWinner();
 	}
-	
-	void DrawScreenFX(int p1hp, int p2hp) {
-		if ((p1hp <= 17 || p2hp <= 17) && !rematchScreen) {
-			
-			if (screenFadeIn <= 1.0 * 6)
-				DrawString(trainingFont,"ABBEY WINS",(360,360),9,Font.CR_BRICK,1,-1,4,(3,3));
+
+	void DrawScreenFX(BaseFighter p1, BaseFighter p2) {
+		bool p1Down = p1.Health < MatchState.KO_HEALTH;
+		bool p2Down = p2.Health < MatchState.KO_HEALTH;
+		if ((p1Down || p2Down) && !rematchScreen && screenFadeIn <= 1.0 * 6) {
+			String roundText = "DOUBLE KO";
+			if (!p1Down) roundText = p1.FighterName .. " WINS";
+			else if (!p2Down) roundText = p2.FighterName .. " WINS";
+			DrawString(trainingFont,roundText,(360,360),9,Font.CR_BRICK,1,-1,4,(3,3));
 		}
-		
+
 		Fill(color(255,0,0,0),0,0,1200,600 - screenFadeIn*800);
 		Fill(color(255,0,0,0),0,screenFadeIn*800,1200,800);
-		
+
 		if (rematchScreen) {
+			BaseFighter winner = null;
+			if (matchWinner == p1.pIdx) winner = p1;
+			else if (matchWinner == p2.pIdx) winner = p2;
+
 			Fill(color(96,0,0,64),0,0,1200,800);
-			DrawImage('textures/ABBEYWIN.ase',(0,0),DI_SCREEN_CENTER_BOTTOM);
+			// A drawn match has no winner to show: just the rematch prompt.
+			if (winner) DrawImage(winner.WinSplash,(0,0),DI_SCREEN_CENTER_BOTTOM);
 			Fill(color(255,0,0,0),0,400,1200,800);
-			
-			DrawString(trainingFont, "\"Never do anything again\"", (200,420),9,Font.CR_RED,1.0,-1,4,(3,3));
+
+			String quote = winner ? winner.WinQuote : "DRAW";
+			DrawString(trainingFont, quote, (200,420),9,Font.CR_RED,1.0,-1,4,(3,3));
 			int p1color = Font.CR_ICE;
 			int p2color = Font.CR_ICE;
 			
@@ -166,13 +172,6 @@ class BlankBar : BaseStatusBar {
 		BaseFighter p2 = ancestor.allFighters[1];
 		int p1Health = p1.Health;
 		int enemyhealth = p2.Health;
-		
-		int comboLength = 0;
-		if (p1.combo != null)
-			comboLength = p1.combo.hits;
-		int comboChain = 1;
-		if (p1.combo != null)
-			comboChain = p1.combo.chain;
 
 		BeginHUD(1.0, true, 800, 600);
 		
@@ -181,8 +180,8 @@ class BlankBar : BaseStatusBar {
 		DrawChain(p2, true);
 		
 		// Character faces
-		DrawImage("textures/faces/AbbeyFace.resprite", (0,0), DI_SCREEN_LEFT_TOP|DI_ITEM_LEFT_TOP, 1, (-1,-1), (1.0,1.0));
-		DrawImage("textures/faces/AbbeyFace.resprite", (0,0), DI_SCREEN_RIGHT_TOP|DI_ITEM_RIGHT_TOP|DI_MIRROR, 1, (-1,-1), (1.0,1.0));
+		DrawImage(p1.Portrait, (0,0), DI_SCREEN_LEFT_TOP|DI_ITEM_LEFT_TOP, 1, (-1,-1), (1.0,1.0));
+		DrawImage(p2.Portrait, (0,0), DI_SCREEN_RIGHT_TOP|DI_ITEM_RIGHT_TOP|DI_MIRROR, 1, (-1,-1), (1.0,1.0));
 		
 		DrawImage("textures/uibarsback.ase", (0, 60), DI_SCREEN_CENTER_TOP|DI_ITEM_LEFT_TOP, 1.0);
 		DrawImage("textures/uibarsback.ase", (0, 60), DI_SCREEN_CENTER_TOP|DI_ITEM_RIGHT_TOP|DI_MIRROR, 1.0);
@@ -228,7 +227,7 @@ class BlankBar : BaseStatusBar {
 
 		
 		// Round start/end
-		DrawScreenFX(p1.Health, p2.Health);
+		DrawScreenFX(p1, p2);
 		
 		// VERSION
 		DrawString(trainingFont, "'SUNLESS STRIKE' ALPHA PLAYTEST 8",(350,5));
@@ -249,31 +248,4 @@ class BlankBar : BaseStatusBar {
 				session.FramesAhead(), session.lastRollbackFrames, session.rollbackCount);
 		DrawString(trainingFont, text, (5,24),9,Font.CR_GOLD,1,-1,4,(2,2));
 	}
-	
-	String buttonString(int buttons) {
-        int leftBtn = BT_MOVELEFT;
-        int rightBtn = BT_MOVERIGHT;
-        if (consoleplayer > 0) {
-            leftBtn = BT_MOVERIGHT;
-            rightBtn = BT_MOVELEFT;
-        }
-
-        String buttonText = "";
-        if (buttons & BT_DOWN) {
-            if (buttons & rightBtn) buttonText = buttonText .. "3";
-            else if (buttons & leftBtn) buttonText = buttonText .. "1";
-            else buttonText = buttonText .. "2";
-        } else if (buttons & BT_UP) {
-            if (buttons & rightBtn) buttonText = buttonText .. "9";
-            else if (buttons & leftBtn) buttonText = buttonText .. "7";
-            else buttonText = buttonText .. "8";
-        } else if (buttons & rightBtn) buttonText = buttonText .. "6";
-        else if (buttons & leftBtn) buttonText = buttonText .. "4";
-        else buttonText = buttonText .. "5";
-        if (buttons & BT_LIGHT) buttonText = buttonText .. "L";
-        if (buttons & BT_MEDIUM) buttonText = buttonText .. "M";
-        if (buttons & BT_HEAVY) buttonText = buttonText .. "H";
-		if (buttons & BT_MOVECANCEL) buttonText = buttonText .. "--------";
-        return buttonText;
-    }
 }

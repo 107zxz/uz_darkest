@@ -1,8 +1,4 @@
 extend class BaseFighter {
-	void PhysicsPostBeginPlay() {
-	
-	}
-	
 	void PhysicsTick() {
 		if (otherP)
 			UnstuckMe();
@@ -12,7 +8,7 @@ extend class BaseFighter {
 	// the other player to do this too befor this gets called again
 	// if we're inside each other
 	void UnstuckMe() {
-		float delta = Math.abs(otherP.Pos.X - Pos.X);
+		float delta = Abs(otherP.Pos.X - Pos.X);
 		
 		float newX = Pos.X;
 		

@@ -2,8 +2,6 @@ class Ancestor : PlayerPawn {
 
     BaseFighter allFighters[2];
 
-    float playerDistance;
-
     Default {
         Player.DisplayName "Spectator";
         +NOGRAVITY;
@@ -44,10 +42,6 @@ class Ancestor : PlayerPawn {
             if (session) shake = session.ShakeOffset();
             SetViewPos((avgX - Pos.X + shake.X, 0, shake.Y), VPSF_ABSOLUTEOFFSET);
             Player.ViewZ = avgZ/3.0 + 56.0;
-            
-            playerDistance = Abs(allFighters[0].Pos.X - allFighters[1].Pos.X);
-			
-// 			Player.FOV = max(ATan(playerDistance/2/-Pos.Y)*1.9,95);
         }
     }
 }

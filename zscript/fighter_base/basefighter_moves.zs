@@ -19,17 +19,12 @@ enum MoveFlags {
 }
 
 extend class BaseFighter {
-	Actor lastHitTarget;
 	int cancelTics;
 	ComboSequence combo;
 	bool inAir;
 	
 // 	int airJumps;
 
-	void MovesPostBeginPlay() {
-	
-	}
-	
 	void MovesTick() {
 	
 		// DEBUG: Heal outside of combos
@@ -61,7 +56,6 @@ extend class BaseFighter {
 		if (InStateSequence(curstate, ResolveState("JUMP"))) HandleJump();
 		if (InStateSequence(curstate, ResolveState("WALK"))) HandleWalk();
 		if (InStateSequence(curstate, ResolveState("RUN"))) HandleRun();
-// 		if (InStateSequence(curstate, ResolveState("RUNSTOP"))) HandleRunStop();
 		if (InStateSequence(curstate, ResolveState("BACKDASH"))) HandleBackdash();
 			
 		// Cancels
@@ -370,10 +364,6 @@ extend class BaseFighter {
 			CancelToMove("623H");
 			return;
  		}
-// 		if (CheckSpecialInput("626H")) {
-// 			CancelIfDifferent("623H");
-// 			return;
-//  		}
 		if (CheckSpecialInput("214L")) {
 			CancelToMove("214L");
 			return;

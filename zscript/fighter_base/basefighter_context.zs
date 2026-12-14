@@ -21,15 +21,5 @@ extend class BaseFighter {
 				break;
 			}
 		}
-		
-		if (pIdx == consoleplayer && playeringame[1]) {
-			// Disabled: local-only actor creation here can make peers' actor sets differ.
-			// Spawn('ThisIsYou',Pos + (0, 0, 55));
-		}
-	}
-
-	void ContextTick() {
-// 		Console.Printf("%d", otherP.Health);
-// 		SetInventory("EnemyHP",otherP.Health,true);
 	}
 }

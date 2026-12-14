@@ -17,9 +17,11 @@
 // from the guess, it restores that frame's snapshot and re-runs to where it
 // was. Frames whose inputs are already confirmed take no snapshot at all.
 //
-// Frames are world tics (gametic). Frame f takes its input from command tic
-// f / ticDup - inputDelay. Everything that can affect the result is identical
-// on every peer: confirmed commands, sv_inputdelay, ticdup and the start tic.
+// Frames count world tics (gametic) that actually ran: a pause stops the
+// world but not gametic, so each pause adds its length to an offset. Frame f
+// takes its input from command tic (f + offset) / ticDup - inputDelay.
+// Everything that can affect the result is identical on every peer: confirmed
+// commands, sv_inputdelay, ticdup, the start tic and the pauses.
 // How far a peer speculates only changes what it shows in the meantime.
 //
 // Cosmetics follow the same rules: hit effects are client-side actors and
@@ -71,6 +73,15 @@ class RollbackSession play {
 	int syncTestFailures;
 	FighterSnapshot syncCheck[2];
 	MatchState syncMatch;
+
+	// Frames are not world tics. While the game is paused gametic keeps
+	// counting (and commands keep being built) but the world doesn't tick, so
+	// no frames run. Segment i maps frames from segFrame[i] on to world tic
+	// frame + segOffset[i]; a new segment starts after each pause.
+	Array<int> segFrame;
+	Array<int> segOffset;
+	int lastWorldTic;         // world tic of the latest WorldTick
+	int worldFrame;           // the frame that world tic ran
 
 	int simFrame;             // next frame to simulate
 	int confirmedFrame;       // frames before this ran on confirmed inputs
@@ -151,7 +162,10 @@ class RollbackSession play {
 	void WorldTick() {
 		int worldTic = players[consoleplayer].GetWorldTic();
 		if (!started) Start(worldTic);
-		Update(worldTic + 1);
+		else if (worldTic > lastWorldTic + 1) SkipPausedTics(worldTic - lastWorldTic - 1);
+		lastWorldTic = worldTic;
+		worldFrame = worldTic - CurrentOffset();
+		Update(worldFrame + 1);
 	}
 
 	void NetUpdate() {
@@ -167,6 +181,12 @@ class RollbackSession play {
 		presentedFrame = worldTic;
 		currentFrame = worldTic;
 		firstCommand = worldTic / ticDup;
+		segFrame.Clear();
+		segOffset.Clear();
+		segFrame.Push(worldTic);
+		segOffset.Push(0);
+		lastWorldTic = worldTic;
+		worldFrame = worldTic;
 		for (int p = 0; p < 2; p++) {
 			nextCommand[p] = firstCommand;
 			lastKnownInput[p] = 0;
@@ -194,17 +214,72 @@ class RollbackSession play {
 
 		int target = requiredFrame;
 		if (speculationEnabled && consoleplayer < 2) {
-			// Run ahead as far as the local player's input goes, within the window.
-			int localFrames = (nextCommand[consoleplayer] + inputDelay) * ticDup;
-			target = max(target, min(localFrames, confirmedFrame + MAX_SPECULATION));
+			// Run ahead as far as the local player's input goes, within the
+			// window. Also stay within it of the world, so every frame a pause
+			// could invalidate still has a snapshot (see SkipPausedTics).
+			int localFrames = (nextCommand[consoleplayer] + inputDelay) * ticDup - CurrentOffset();
+			int window = min(confirmedFrame, worldFrame + 1) + MAX_SPECULATION;
+			target = max(target, min(localFrames, window));
 		}
 		Advance(target);
 		if (syncTestFrames > 0) RunSyncTest();
 		PruneEffects();
+		PruneSegments();
 	}
 
 	int InputTic(int frame) {
-		return frame / ticDup - inputDelay;
+		return (frame + FrameOffset(frame)) / ticDup - inputDelay;
+	}
+
+	// ---- Pauses ------------------------------------------------------------
+
+	int FrameOffset(int frame) {
+		for (int i = segFrame.Size() - 1; i > 0; i--)
+			if (frame >= segFrame[i]) return segOffset[i];
+		return segOffset[0];
+	}
+
+	int CurrentOffset() {
+		return segOffset[segOffset.Size() - 1];
+	}
+
+	// The earliest frame a rewind can still reach: real rollbacks stop at the
+	// last confirmed frame the world has also run, and the sync test goes
+	// syncTestFrames further back.
+	int RewindLimit() {
+		return min(confirmedFrame, worldFrame + 1) - syncTestFrames;
+	}
+
+	// The world was paused for `gap` tics. They used up command tics but ran
+	// no frames, so frames from here on read their input that much later.
+	// gametic is the same on every peer, so they all shift identically.
+	void SkipPausedTics(int gap) {
+		int resumeFrame = worldFrame + 1;
+		int oldTic = InputTic(resumeFrame);
+		segFrame.Push(resumeFrame);
+		segOffset.Push(CurrentOffset() + gap);
+		int newTic = InputTic(resumeFrame);
+
+		// Commands from oldTic up to newTic went to paused tics; no frame
+		// reads them, so don't wait for them. Earlier ones still feed frames
+		// before the pause that may not be confirmed yet.
+		for (int p = 0; p < 2; p++)
+			if (nextCommand[p] >= oldTic) nextCommand[p] = max(nextCommand[p], newTic);
+
+		// Frames run ahead of the world before the pause used the old
+		// mapping. Replay them with the new one.
+		if (simFrame > resumeFrame) {
+			RollbackTo(resumeFrame);
+			confirmedFrame = min(confirmedFrame, resumeFrame);
+		}
+	}
+
+	void PruneSegments() {
+		int limit = RewindLimit();
+		while (segFrame.Size() > 1 && segFrame[1] <= limit) {
+			segFrame.Delete(0);
+			segOffset.Delete(0);
+		}
 	}
 
 	bool HasInput(int p, int commandTic) {
@@ -223,6 +298,7 @@ class RollbackSession play {
 		int limit = InputTic(confirmedFrame) + COMMAND_HISTORY;
 		for (int p = 0; p < 2; p++) {
 			if (!engineStream[p]) continue;
+			FillLostCommands(p, limit);
 			while (nextCommand[p] < limit && players[p].HasCommandAtTic(nextCommand[p])) {
 				int commandTic = nextCommand[p];
 				int buttons;
@@ -232,11 +308,29 @@ class RollbackSession play {
 				} else {
 					buttons = players[p].GetCommandButtonsAtTic(commandTic);
 				}
-				RecordCommand(p, commandTic, buttons);
-				if (p == 0 && !engineStream[1])
-					RecordCommand(1, commandTic, BaseFighter.MapLocalCoopInput(buttons));
+				StoreCommand(p, commandTic, buttons);
 			}
 		}
+	}
+
+	// Offline the engine only exposes the current command, so commands for
+	// tics nobody polled are gone. After a pause the last few (input delay)
+	// can still be needed; they count as no buttons.
+	void FillLostCommands(int p, int limit) {
+		int nowTic = players[consoleplayer].GetCommandTic();
+		int next = nextCommand[p];
+		if (next >= nowTic || players[p].HasCommandAtTic(next) || !players[p].HasCommandAtTic(nowTic))
+			return;
+		for (int t = max(next, nowTic - COMMAND_HISTORY); t < nowTic && t < limit; t++)
+			StoreCommand(p, t, 0);
+	}
+
+	// Record a polled command, and player 2's copy when they share player
+	// 0's controls (local versus).
+	void StoreCommand(int p, int commandTic, int buttons) {
+		RecordCommand(p, commandTic, buttons);
+		if (p == 0 && !engineStream[1])
+			RecordCommand(1, commandTic, BaseFighter.MapLocalCoopInput(buttons));
 	}
 
 	void RecordCommand(int p, int commandTic, int buttons) {
@@ -298,9 +392,10 @@ class RollbackSession play {
 			bool confirmed = has0 && has1 && frame == confirmedFrame;
 
 			if (!confirmed && frame - confirmedFrame >= MAX_SPECULATION) break;
-			// Confirmed frames can never be rewound, so they skip the snapshot
-			// (the sync test rewinds them on purpose).
-			if (!confirmed || syncTestFrames > 0) {
+			// Confirmed frames can never be rewound, so they skip the snapshot.
+			// Exceptions: the sync test rewinds them on purpose, and a pause
+			// rewinds any frame run ahead of the world (SkipPausedTics).
+			if (!confirmed || frame > worldFrame || syncTestFrames > 0) {
 				int slot = (frame % SNAPSHOT_FRAMES) * 2;
 				snapshots[slot].Capture(fighters[0]);
 				snapshots[slot + 1].Capture(fighters[1]);
@@ -443,6 +538,9 @@ class RollbackSession play {
 	}
 
 	void PruneEffects() {
+		// Keep effects any rewind can still reach (see RewindLimit). An effect
+		// a replay can no longer find would be spawned again, once per replay.
+		int rewindLimit = RewindLimit();
 		for (int i = effects.Size() - 1; i >= 0; i--) {
 			FighterHitEffect e = effects[i];
 			if (!e) {
@@ -452,8 +550,8 @@ class RollbackSession play {
 					e.Destroy();          // the corrected timeline has no such hit
 					effects.Delete(i);
 				}
-			} else if (e.bornFrame < confirmedFrame) {
-				effects.Delete(i);        // confirmed: can't be rolled back now
+			} else if (e.bornFrame < rewindLimit) {
+				effects.Delete(i);        // no rewind can reach it now
 			}
 		}
 	}
@@ -481,6 +579,7 @@ class RollbackSession play {
 
 	clearscope int MatchPhase() const { return match.phase; }
 	clearscope int RoundsWon(int p) const { return (p == 0 || p == 1) ? match.rounds[p] : 0; }
+	clearscope int MatchWinner() const { return match.Winner(); }
 	clearscope bool WantsRematch(int p) const { return (p == 0 || p == 1) && match.rematch[p]; }
 
 	// The old status bar fade value at the frame being shown.

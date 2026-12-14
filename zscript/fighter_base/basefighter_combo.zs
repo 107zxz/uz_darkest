@@ -23,20 +23,9 @@ class ComboSequence {
 				tempChain += 1;
 				if (tempChain >= MAX_CHAINS) return false;
 				
-// 				usedMoves.Clear();
-				
-// 				usedMoves[0] = move;
-				
 				return true;
 			}
 		}
-		
-		// Move not already used! Add to list
-// 		for (int i=0;i<20;i++) {
-// 			if (usedMoves[i] == '') {
-// 				usedMoves[i] = move;
-// 			}
-// 		}
 		
 		return true;
 	}

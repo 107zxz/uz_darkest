@@ -10,8 +10,6 @@ const BT_P2_LIGHT = BT_ZOOM;
 const BT_P2_MEDIUM = BT_USER2;
 const BT_P2_HEAVY = BT_USER3;
 const BT_P2_SPECIAL = BT_USER4;
-const BT_P2_UP = BT_JUMP;
-const BT_P2_DOWN = BT_TURN180;
 
 const BT_MOVECANCEL = BT_USER1;
 
@@ -25,20 +23,12 @@ extend class BaseFighter {
     int bt_left;
     int bt_right;
     
-    // Only the newest BUF_LEN_ACTIONABLE entries are ever read, so that is all
-    // the history kept (and all a rollback snapshot has to copy).
-    const BUF_LEN_ACTIONABLE = FIGHTER_INPUT_HISTORY;
-    const BUF_LEN = BUF_LEN_ACTIONABLE;
-    int inputQueue[BUF_LEN];
+    int inputQueue[FIGHTER_INPUT_HISTORY];
 
     // This frame's buttons. Written by the match simulation (RollbackSession)
     // before either fighter ticks, so each fighter reads the other's input for
     // the same frame no matter which one ticks first.
     int currentInput;
-
-	void InputPostBeginPlay() {
-	
-	}
 
 	void SetFrameInput(int buttons) {
 		currentInput = buttons;
@@ -59,10 +49,6 @@ extend class BaseFighter {
 		return currentInput & btn;
 	}
 
-	int GetCurrentInput() {
-		return currentInput;
-	}
-
 	// Player 2's buttons when both fighters share player 0's controls.
 	static int MapLocalCoopInput(int p1Buttons) {
 		int buttons = 0;
@@ -79,7 +65,7 @@ extend class BaseFighter {
 	
 	void HandleInput() {
         // Add to input queue
-        for (int i = BUF_LEN-1; i > 0; i--) {
+        for (int i = FIGHTER_INPUT_HISTORY-1; i > 0; i--) {
             inputQueue[i] = inputQueue[i-1];
         }
         inputQueue[0] = currentInput;
@@ -131,7 +117,7 @@ extend class BaseFighter {
 		int lastMatchingDir = 0;
 		int code = InputCodeAt(repr, 0);
 
-        for (int b = BUF_LEN_ACTIONABLE-2; b >= 0; b--) {
+        for (int b = FIGHTER_INPUT_HISTORY-2; b >= 0; b--) {
 		
             while (
                 (
@@ -155,7 +141,7 @@ extend class BaseFighter {
             if (matching >= reprLength && (reprLength < 4 || InputHasCode(lastMatchingDir, inputQueue[0]))) {
 				
 				inputQueue[1] = BT_MOVECANCEL;
-				for (int i = 2;i<BUF_LEN_ACTIONABLE;i++)
+				for (int i = 2;i<FIGHTER_INPUT_HISTORY;i++)
 					inputQueue[i] = 0;
 				
 				// Since we've cancelled, no need to keep the window open

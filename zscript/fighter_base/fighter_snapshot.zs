@@ -19,10 +19,10 @@ class FighterSnapshot play {
 	double height;
 	bool xFlip;
 	bool shootable;
+	bool noGravity;   // throws float their victim
 
 	int cancelTics;
 	bool inAir;
-	Actor lastHitTarget;
 	int inputQueue[FIGHTER_INPUT_HISTORY];
 	int currentInput;
 	int btLeft;
@@ -52,10 +52,10 @@ class FighterSnapshot play {
 		height = f.Height;
 		xFlip = f.bXFLIP;
 		shootable = f.bSHOOTABLE;
+		noGravity = f.bNOGRAVITY;
 
 		cancelTics = f.cancelTics;
 		inAir = f.inAir;
-		lastHitTarget = f.lastHitTarget;
 		for (int i = 0; i < FIGHTER_INPUT_HISTORY; i++) inputQueue[i] = f.inputQueue[i];
 		currentInput = f.currentInput;
 		btLeft = f.bt_left;
@@ -87,10 +87,10 @@ class FighterSnapshot play {
 		f.Angle = angle;
 		f.bXFLIP = xFlip;
 		f.bSHOOTABLE = shootable;
+		f.bNOGRAVITY = noGravity;
 
 		f.cancelTics = cancelTics;
 		f.inAir = inAir;
-		f.lastHitTarget = lastHitTarget;
 		for (int i = 0; i < FIGHTER_INPUT_HISTORY; i++) f.inputQueue[i] = inputQueue[i];
 		f.currentInput = currentInput;
 		f.bt_left = btLeft;
@@ -139,10 +139,9 @@ extend class FighterSnapshot {
 		if (int(f.freezetics) != freezeTics) return "freezetics";
 		if (f.Angle != angle) return "angle";
 		if (f.Radius != radius || f.Height != height) return "size";
-		if (f.bXFLIP != xFlip || f.bSHOOTABLE != shootable) return "flags";
+		if (f.bXFLIP != xFlip || f.bSHOOTABLE != shootable || f.bNOGRAVITY != noGravity) return "flags";
 		if (f.cancelTics != cancelTics) return "cancelTics";
 		if (f.inAir != inAir) return "inAir";
-		if (f.lastHitTarget != lastHitTarget) return "lastHitTarget";
 		for (int i = 0; i < FIGHTER_INPUT_HISTORY; i++)
 			if (f.inputQueue[i] != inputQueue[i]) return "inputQueue";
 		if (f.currentInput != currentInput || f.bt_left != btLeft || f.bt_right != btRight) return "input";

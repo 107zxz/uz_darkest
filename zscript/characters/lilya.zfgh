@@ -1,5 +1,6 @@
 class Lilya : BaseFighter {
 	Default {
+		BaseFighter.FighterName "LILYA";
 		Scale 0.14;
 	}
 
@@ -23,10 +24,6 @@ class Lilya : BaseFighter {
 	RUN:
 	EBWK CA 7;
 	Loop;
-	
-	RUNSTOP:
-	EB5H I 14;
-	Goto IDLE;
 	
 	BACKDASH:
 	EB5H I 10;

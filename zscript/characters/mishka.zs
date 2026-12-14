@@ -1,4 +1,8 @@
 class Mishka : BaseFighter {
+	Default {
+		BaseFighter.FighterName "MISHKA";
+	}
+
 	States {
 	SPAWN:
 	IDLE:
@@ -24,14 +28,8 @@ class Mishka : BaseFighter {
 	EBWK CA 7;
 	Loop;
 	
-	RUNSTOP:
-	EB5H I 14;
-	Goto IDLE;
-	
 	BACKDASH:
 	EB5H I 10;
-// 	EB5H HHHH 1 SetOrigin((Pos.X - 6 * (1-Angle / 90), Pos.Y, Pos.Z), true);
-// 	EB5H HH 1 SetOrigin((Pos.X - 3 * (1-Angle / 90), Pos.Y, Pos.Z), true);
 	Goto IDLE;
 	
 	JUMP:
@@ -100,8 +98,6 @@ class Mishka : BaseFighter {
 		HitLine(96,(0,0),HITSTUN_HEAVY,'SlashPuff',(0.8,6),'THROW', MOVE_NOCANCEL);
 	}
 	EB22 B 3 {
-// 		SetOrigin((Pos.X,0,0),true);
-// 		otherP.SetOrigin((Pos.X+20 * (1-Angle/90),0,0),true);
 		HitLine(96,(0,0),HITSTUN_HEAVY,'SlashPuff',(2.5,8),'THROW2', MOVE_NOCANCEL);
 	}
 	EB22 A 14;
@@ -126,16 +122,6 @@ class Mishka : BaseFighter {
 		HitLine(32,(0,0),HITSTUN_LIGHT,'SlashPuff',(0.75,0),'J5S2', MOVE_BLOCKHIGH) ||
 		HitLine(32,(0,-16),HITSTUN_LIGHT,'SlashPuff',(0.75,0),'J5S2', MOVE_BLOCKHIGH);
 	}
-// 	EBJS A 2 {
-// 		HitLine(32,(0,-8),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S3', MOVE_BLOCKHIGH) ||
-// 		HitLine(32,(0,0),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S3',MOVE_BLOCKHIGH) ||
-// 		HitLine(32,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S3',MOVE_BLOCKHIGH);
-// 	}
-// 	EBJS A 2 {
-// 		HitLine(32,(0,-8),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S4',MOVE_BLOCKHIGH) ||
-// 		HitLine(32,(0,0),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S4',MOVE_BLOCKHIGH) ||
-// 		HitLine(32,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S4',MOVE_BLOCKHIGH);
-// 	}
 	Goto JUMP;
 	
 	J5H:
@@ -202,27 +188,21 @@ class Mishka : BaseFighter {
 	236L:
 	---- A 2;
 	EB26 AAB 5;
-	EB26 C 5 {
-		// SpawnGarlicProjectile(8 * (1 - Angle / 90), 5);
-	}
+	EB26 C 5;
 	EB26 DD 5;
 	Goto IDLE;
 	
 	236M:
 	---- A 2;
 	EB26 AAB 5;
-	EB26 C 5 {
-		// SpawnGarlicProjectile(6 * (1 - Angle / 90), 7);
-	}
+	EB26 C 5;
 	EB26 DD 5;
 	Goto IDLE;
 	
 	236H:
 	---- A 2;
 	EB26 AAB 5;
-	EB26 C 5 {
-		// SpawnGarlicProjectile(1.5 * (1 - Angle / 90), 10);
-	}
+	EB26 C 5;
 	EB26 DD 5;
 	Goto IDLE;
 	

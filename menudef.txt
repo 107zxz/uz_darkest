@@ -44,9 +44,8 @@ OptionMenu "MainMenu"
 	Title "Debug Menu"
 	
 	StaticText "Command List:"
-	StaticText "236X -> Garlic Toss", "White"
 	StaticText "214X -> Spear Slip/Stab/Sear", "White"
-	StaticText "236H -> Shake Dry (Reversal)", "White"
+	StaticText "623H -> Shake Dry (Reversal)", "White"
 	
 	StaticText ""
 	
@@ -66,5 +65,5 @@ OptionMenu "MainMenu"
 	StaticText ""
 	StaticText ""
 	
-	StaticText "Thank you to all out contributors!"
+	StaticText "Thank you to all our contributors!"
 }

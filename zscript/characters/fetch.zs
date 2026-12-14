@@ -1,4 +1,8 @@
 class Fetch : BaseFighter {
+	Default {
+		BaseFighter.FighterName "FETCH";
+	}
+
 	States {
 	SPAWN:
 	IDLE:

@@ -84,23 +84,3 @@ class SlashPuff : FighterHitEffect {
 		Stop;
 	}
 }
-
-class ThisIsYou : Actor {
-	Default {
-		Scale 0.1;
-// 		RenderStyle 'Add';
-		+NOGRAVITY;
-		+BRIGHT;
-		+NOINTERACTION;
-		Height 1;
-	}
-	
-	States {
-	Spawn:
-		YOUU A 26;
-		YOUU AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 2 {
-			Vel.Z += 0.15 * 0.34027778;
-		}
-		Stop;
-	}
-}

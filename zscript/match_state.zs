@@ -33,6 +33,15 @@ class MatchState {
 		}
 	}
 
+	// pIdx of the player who won the match, or -1 if nobody has (yet) or
+	// both reached ROUNDS_TO_WIN on the same double KO.
+	clearscope int Winner() const {
+		bool won0 = rounds[0] >= ROUNDS_TO_WIN;
+		bool won1 = rounds[1] >= ROUNDS_TO_WIN;
+		if (won0 == won1) return -1;
+		return won0 ? 0 : 1;
+	}
+
 	bool Equals(MatchState o) {
 		return phase == o.phase && phaseFrame == o.phaseFrame &&
 			rounds[0] == o.rounds[0] && rounds[1] == o.rounds[1] &&

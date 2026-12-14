@@ -1,4 +1,9 @@
 class Abbey : BaseFighter {
+	Default {
+		BaseFighter.FighterName "ABBEY";
+		BaseFighter.WinQuote "\"Never do anything again\"";
+	}
+
 	States {
 	SPAWN:
 	IDLE:
@@ -19,10 +24,6 @@ class Abbey : BaseFighter {
 	RUN:
 	EBWK CA 7;
 	Loop;
-	
-	RUNSTOP:
-	EB5H I 14;
-	Goto IDLE;
 	
 	BACKDASH:
 	EB5H I 10;

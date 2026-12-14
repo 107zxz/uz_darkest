@@ -12,7 +12,24 @@ class BaseFighter : Actor abstract {
 	bool landedThisFrame;
 	bool frozenThisFrame;
 
+	// Presentation data for the HUD, win screen and character select. Fixed
+	// per class, so rollback snapshots never need them.
+	meta String FighterName;    // shown as "<name> WINS"
+	meta String Portrait;       // HUD face
+	meta String WinSplash;      // match-over art
+	meta String WinQuote;       // match-over line
+	property FighterName: FighterName;
+	property Portrait: Portrait;
+	property WinSplash: WinSplash;
+	property WinQuote: WinQuote;
+
 	Default {
+	// Only Abbey has art so far; the others fall back to hers.
+	BaseFighter.FighterName "FIGHTER";
+	BaseFighter.Portrait "textures/faces/AbbeyFace.resprite";
+	BaseFighter.WinSplash "textures/ABBEYWIN.ase";
+	BaseFighter.WinQuote "";
+
 	Radius 12;
 	Height 53;
 	Scale 0.13;
@@ -35,8 +52,6 @@ class BaseFighter : Actor abstract {
 	
 	override void PostBeginPlay() {
 		ContextPostBeginPlay();
-		MovesPostBeginPlay();
-		PhysicsPostBeginPlay();
 	}
 	
 	// While a session is attached it advances this fighter (see SimTick) and
@@ -122,7 +137,6 @@ class BaseFighter : Actor abstract {
 
 		InputTick();
 		MovesTick();
-		ContextTick();
 	}
 
 	// The state countdown from the engine's Actor.Tick, which SimPhysicsStep
