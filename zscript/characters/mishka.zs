@@ -4,7 +4,7 @@ class Mishka : BaseFighter {
 	IDLE:
 	MISH A 12 {
 		A_SetSize(12);
-		if (!rollbackManaged) otherP.combo = null;
+		otherP.combo = null;
 	}
 // 	EBBY A 0 {
 // 		if (pIdx == 1)
@@ -45,7 +45,7 @@ class Mishka : BaseFighter {
 	
 	PAIN:
 // 	MAHT A 16;
-	TNT1 A 0 { if (!rollbackManaged) A_Pain(); }
+	TNT1 A 0 A_Pain();
 	TNT1 A 0 A_SetSize(12);
 	EBHT ABBB 7;
 	Goto IDLE;

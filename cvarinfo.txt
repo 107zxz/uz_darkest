@@ -4,5 +4,10 @@ server int sv_p2fighter = 0;
 server int sv_trainingblock = 0;
 server int sv_trainingregen = 0;
 
-// Deterministic host input delay in simulation tics (clamped to the mod's supported range).
-server int sv_hostinputdelay = 0;
+// Input delay, in network command tics, applied to both players. Each frame of
+// delay is one less frame the rollback has to guess. Clamped to 0-8.
+server int sv_inputdelay = 0;
+
+// Rollback self-test, offline only: every frame, rewind this many frames
+// (1-16), replay them and report any difference. 0 = off.
+nosave int cl_rollbacksynctest = 0;

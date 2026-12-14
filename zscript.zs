@@ -5,6 +5,8 @@ version 5.0.0
 #include "zscript/stages/forest/deco.zs"
 #include "zscript/stages/eyeofthestorm/deco.zs"
 #include "zscript/camera.zs"
+#include "zscript/rollback.zs"
+#include "zscript/match_state.zs"
 #include "zscript/ui/fightui.zs"
 
 

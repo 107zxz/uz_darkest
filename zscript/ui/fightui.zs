@@ -90,51 +90,23 @@ class BlankBar : BaseStatusBar {
 		}
 	}
 	
-	void UpdateScreenFX(int p1hp, int p2hp) {
-		Ancestor ancestor = (Ancestor)(players[consoleplayer].mo);
-		if (!ancestor || !ancestor.allFighters[0] || !ancestor.allFighters[1]) return;
-
-		if ((p1hp <= 17 || p2hp <= 17) && !rematchScreen) {
-			screenFadeIn -= 4.0/60;
-			
-		} else if (screenFadeIn <= 1.0) {
-			screenFadeIn += 2.0/60;
-		} else {
-			screenFadeIn = 1.0*10;
-		}
-		
-		if (screenFadeIn < -0.25 && !rematchScreen) {
-			if (p2hp <= 17) p1rounds += 1;
-			if (p1hp <= 17) p2rounds += 1;
-			
-			if (p1rounds > 1 || p2rounds > 1) {
-				rematchScreen = true;
-				screenFadeIn = 1.0 * 6;
-			}else {
-				screenFadeIn = 0;
-				Level.ChangeLevel(Level.Mapname, 0, 0);//CHANGELEVEL_RESETINVENTORY|CHANGELEVEL_RESETHEALTH|CHANGELEVEL_NOINTERMISSION);
-			}
-		}
-		
-		if (rematchScreen) {
-			if (ancestor.allFighters[0].inputQueue[0] & BT_ATTACK) {
-				p1rematch = true;
-			}
-			
-			if (ancestor.allFighters[1].inputQueue[0] & BT_ATTACK) {
-				p2rematch = true;
-			}
-		}
-		
-		if (rematchscreen && p1rematch && p2rematch) {
-			p1rematch = false;
-			p2rematch = false;
+	// Rounds are decided by the rollback session (see MatchState), so every
+	// peer agrees on them. This only mirrors that state into the fields the
+	// drawing code below uses.
+	void UpdateScreenFX(BaseFighter p1, BaseFighter p2) {
+		let session = AncestorReminderer.GetSession();
+		if (!session) {
+			screenFadeIn = 10;
 			rematchScreen = false;
-			p1rounds = 0;
-			p2rounds = 0;
-			screenFadeIn = 0;
-			Level.ChangeLevel(Level.Mapname, 0, 0);
+			return;
 		}
+
+		screenFadeIn = session.ScreenFade();
+		rematchScreen = session.MatchPhase() == MatchState.PHASE_MATCHOVER;
+		p1rounds = session.RoundsWon(p1.pIdx);
+		p2rounds = session.RoundsWon(p2.pIdx);
+		p1rematch = session.WantsRematch(p1.pIdx);
+		p2rematch = session.WantsRematch(p2.pIdx);
 	}
 	
 	void DrawScreenFX(int p1hp, int p2hp) {
@@ -178,12 +150,9 @@ class BlankBar : BaseStatusBar {
 
 		BaseFighter p1 = ancestor.allFighters[0];
 		BaseFighter p2 = ancestor.allFighters[1];
-		int p1Health = p1.Health;
-		int enemyhealth = p2.Health;
-		
 		UpdateChain(p1,false);
 		UpdateChain(p2,true);
-		UpdateScreenFX(p1Health, enemyhealth);
+		UpdateScreenFX(p1, p2);
 	}
 
 	override void Draw(int state, double TicFrac) {
@@ -264,12 +233,21 @@ class BlankBar : BaseStatusBar {
 		// VERSION
 		DrawString(trainingFont, "'SUNLESS STRIKE' ALPHA PLAYTEST 8",(350,5));
 
-		int rollbackSequences = CVar.FindCVar("cl_debugrollback").GetInt();
-		if (rollbackSequences > 0) {
-			int rollbackFrames = rollbackSequences * players[consoleplayer].GetTicDup();
-			int estimatedPing = (rollbackFrames * 2000 + 30) / 60;
-			DrawString(trainingFont, String.Format("ROLLBACK TEST: %d frames (~%d ms RTT)", rollbackFrames, estimatedPing), (5,24),9,Font.CR_GOLD,1,-1,4,(2,2));
-		}
+		DrawRollbackStats();
+	}
+
+	void DrawRollbackStats() {
+		CVar debugVar = CVar.FindCVar("cl_debugrollback");
+		if (!debugVar || debugVar.GetInt() <= 0) return;
+
+		int lagFrames = debugVar.GetInt() * players[consoleplayer].GetTicDup();
+		int estimatedPing = (lagFrames * 2000 + 30) / 60;
+		String text = String.Format("ROLLBACK TEST: %d frames (~%d ms RTT)", lagFrames, estimatedPing);
+		let session = AncestorReminderer.GetSession();
+		if (session)
+			text = text .. String.Format("  ahead %d  last replay %d  replays %d",
+				session.FramesAhead(), session.lastRollbackFrames, session.rollbackCount);
+		DrawString(trainingFont, text, (5,24),9,Font.CR_GOLD,1,-1,4,(2,2));
 	}
 	
 	String buttonString(int buttons) {

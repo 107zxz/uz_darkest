@@ -15,6 +15,9 @@ const BT_P2_DOWN = BT_TURN180;
 
 const BT_MOVECANCEL = BT_USER1;
 
+// Input history length. Only this many entries are ever read.
+const FIGHTER_INPUT_HISTORY = 27;
+
 
 // TODO: Clear all BUTTONS from the input queue when a move starts
 
@@ -22,26 +25,26 @@ extend class BaseFighter {
     int bt_left;
     int bt_right;
     
-    const BUF_LEN = 120;
-    const BUF_LEN_ACTIONABLE = 27;
-    const HOST_INPUT_DELAY_MAX = 21;
+    // Only the newest BUF_LEN_ACTIONABLE entries are ever read, so that is all
+    // the history kept (and all a rollback snapshot has to copy).
+    const BUF_LEN_ACTIONABLE = FIGHTER_INPUT_HISTORY;
+    const BUF_LEN = BUF_LEN_ACTIONABLE;
     int inputQueue[BUF_LEN];
-    int hostInputHistory[HOST_INPUT_DELAY_MAX + 1];
-    int hostInputDelayTics;
-    bool hasHostInputDelay;
+
+    // This frame's buttons. Written by the match simulation (RollbackSession)
+    // before either fighter ticks, so each fighter reads the other's input for
+    // the same frame no matter which one ticks first.
     int currentInput;
-    int inputSampleTic;
-    bool hasInputSample;
-	bool rollbackInputOverrideActive;
-	int rollbackInputOverrideTic;
-	int rollbackInputOverride;
 
 	void InputPostBeginPlay() {
 	
 	}
+
+	void SetFrameInput(int buttons) {
+		currentInput = buttons;
+	}
 	
 	void InputTick() {
-		GetCurrentInput();
 		bt_left = BT_MOVELEFT;
 		bt_right = BT_MOVERIGHT;
 		if (bXFLIP) {
@@ -53,129 +56,67 @@ extend class BaseFighter {
 	}
 	
 	bool ButtonPressed(int btn) {
-		return GetCurrentInput() & btn;
+		return currentInput & btn;
 	}
 
 	int GetCurrentInput() {
-		if (rollbackInputOverrideActive)
-			return rollbackInputOverride;
-
-		// Other fighter logic can query this fighter before its Tick runs.
-		// Sample at most once per level tic so those reads see the same input,
-		// and do not advance the delay buffer twice.
-		if (!hasInputSample || inputSampleTic != Level.Time) {
-			inputSampleTic = Level.Time;
-			hasInputSample = true;
-			currentInput = GetDelayedInput();
-		}
 		return currentInput;
 	}
 
-	int GetInputAtCommandTic(int tic) {
-		// UZDoom's rollback input hook exposes commands by network sequence
-		// number, so simulation code can request the exact input for a past tic.
-		// Return -1 if that command has not arrived or aged out of history.
-		if (rollbackHandler) {
-			int bufferedInput = rollbackHandler.GetRollbackInput(pIdx, tic);
-			if (bufferedInput >= 0) return bufferedInput;
-		}
-
-		// Fallback for startup and non-network play.
-		if (!players[pIdx].HasCommandAtTic(tic)) return -1;
-		return int(players[pIdx].GetCommandButtonsAtTic(tic));
-	}
-
-	int GetDelayedInput() {
-		int commandTic = players[pIdx].GetCommandTic();
-		int rawInput = GetInputAtCommandTic(commandTic);
-		if (rawInput < 0) rawInput = players[pIdx].buttons;
-
-		// In this game the host is player 0. Buffer that player's commands on
-		// every peer so the host does not act immediately while the client waits
-		// for networked commands. The buffer is deterministic and tic-based.
-		if (!playeringame[1] || pIdx != 0) return rawInput;
-
-		if (!hasHostInputDelay) {
-			// This is synchronized server configuration. Per-peer latency estimates
-			// differ and therefore must not affect deterministic simulation state.
-			hostInputDelayTics = CVar.FindCVar("sv_hostinputdelay").GetInt();
-			if (hostInputDelayTics < 0) hostInputDelayTics = 0;
-			if (hostInputDelayTics > HOST_INPUT_DELAY_MAX) hostInputDelayTics = HOST_INPUT_DELAY_MAX;
-			hasHostInputDelay = true;
-		}
-
-		if (hostInputDelayTics == 0) return rawInput;
-
-		for (int i = HOST_INPUT_DELAY_MAX; i > 0; i--) {
-			hostInputHistory[i] = hostInputHistory[i - 1];
-		}
-		hostInputHistory[0] = rawInput;
-		return hostInputHistory[hostInputDelayTics];
+	// Player 2's buttons when both fighters share player 0's controls.
+	static int MapLocalCoopInput(int p1Buttons) {
+		int buttons = 0;
+		if (p1Buttons & BT_P2_LIGHT) buttons |= BT_LIGHT;
+		if (p1Buttons & BT_P2_MEDIUM) buttons |= BT_MEDIUM;
+		if (p1Buttons & BT_P2_HEAVY) buttons |= BT_HEAVY;
+		if (p1Buttons & BT_P2_SPECIAL) buttons |= BT_SPECIAL;
+		if (p1Buttons & BT_MOVEUP) buttons |= BT_UP;
+		if (p1Buttons & BT_MOVEDOWN) buttons |= BT_DOWN;
+		if (p1Buttons & BT_SPEED) buttons |= BT_MOVELEFT;
+		if (p1Buttons & BT_STRAFE) buttons |= BT_MOVERIGHT;
+		return buttons;
 	}
 	
 	void HandleInput() {
-		// Handle co-op buttons
-		if (!playeringame[1]) {
-			if (players[0].buttons & BT_P2_LIGHT) players[1].cmd.buttons |= BT_LIGHT;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_LIGHT);
-			if (players[0].buttons & BT_P2_MEDIUM) players[1].cmd.buttons |= BT_MEDIUM;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_MEDIUM);
-			if (players[0].buttons & BT_P2_HEAVY) players[1].cmd.buttons |= BT_HEAVY;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_HEAVY);
-			if (players[0].buttons & BT_P2_SPECIAL) players[1].cmd.buttons |= BT_SPECIAL;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_SPECIAL);
-			if (players[0].buttons & BT_MOVEUP) players[1].cmd.buttons |= BT_UP;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_UP);
-			if (players[0].buttons & BT_MOVEDOWN) players[1].cmd.buttons |= BT_DOWN;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_DOWN);
-			if (players[0].buttons & BT_SPEED) players[1].cmd.buttons |= BT_MOVELEFT;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_MOVELEFT);
-			if (players[0].buttons & BT_STRAFE) players[1].cmd.buttons |= BT_MOVERIGHT;
-			else players[1].cmd.buttons &= (0xFFFFFFFF - BT_MOVERIGHT);
-		}
-	
         // Add to input queue
         for (int i = BUF_LEN-1; i > 0; i--) {
             inputQueue[i] = inputQueue[i-1];
         }
-        inputQueue[0] = GetCurrentInput();
-        
-//         for (int i=0; i<BUF_LEN_ACTIONABLE-1; i++) {
-//             Console.Printf("%d ", inputQueue[i]);
-//         }
-//         Console.Printf("\n");
+        inputQueue[0] = currentInput;
     }
+
+	// Character code of repr[i], or 0 past the end. Matching works on these
+	// bytes rather than one-character substrings: this runs thousands of times
+	// per frame during a rollback replay, and strings allocate.
+	static int InputCodeAt(String repr, int i) {
+		if (i >= int(repr.Length())) return 0;
+		int code = repr.ByteAt(i);
+		if (code >= 0x61 && code <= 0x7A) code -= 0x20; // a-z -> A-Z
+		return code;
+	}
+
+	bool InputHasCode(int code, int input) {
+		switch (code) {
+		case 0x31: return (input & BT_DOWN) && (input & bt_left);                                // 1
+		case 0x32: return input & BT_DOWN;                                                       // 2
+		case 0x33: return (input & BT_DOWN) && (input & bt_right);                               // 3
+		case 0x34: return (input & bt_left) && !(input & BT_UP) && !(input & BT_DOWN);           // 4
+		case 0x35: return !(input & BT_DOWN) && !(input & BT_UP) && !(input & bt_left) && !(input & bt_right); // 5
+		case 0x36: return (input & bt_right) && !(input & BT_UP) && !(input & BT_DOWN);          // 6
+		case 0x37: return (input & BT_UP) && (input & bt_left);                                  // 7
+		case 0x38: return input & BT_UP;                                                         // 8
+		case 0x39: return (input & BT_UP) && (input & bt_right);                                 // 9
+		case 0x4C: return input & BT_LIGHT;                                                      // L
+		case 0x4D: return input & BT_MEDIUM;                                                     // M
+		case 0x48: return input & BT_HEAVY;                                                      // H
+		case 0x53: return input & BT_SPECIAL;                                                    // S
+		}
+		return false;
+	}
 	
 	bool ButtonInInput(String button, int input) {
-        button = button.MakeUpper();
-        
-//         Console.Printf("Checking if button %s in input", button);
-
-//         bool rightBtn = BT_MOVERIGHT;
-//         if (bXFLIP) rightBtn = BT_MOVELEFT;
-//         bool leftBtn = BT_MOVELEFT;
-//         if (bXFLIP) leftBtn = BT_MOVERIGHT;
-        
-        // TODO: Do these. Work out the boolean shit in python
-        if (button == "1" && input & BT_DOWN && input & bt_left) return true;
-        if (button == "3" && input & BT_DOWN && input & bt_right) return true;
-        if (button == "4" && input & bt_left && !(input & BT_UP) && !(input & BT_DOWN)) return true;
-        if (button == "6" && input & bt_right && !(input & BT_UP) && !(input & BT_DOWN)) return true;
-        if (button == "7" && input & BT_UP && input & bt_left) return true;
-        if (button == "9" && input & BT_UP && input & bt_right) return true;
-        
-        if (button == "2" && input & BT_DOWN) return true;
-        if (button == "8" && input & BT_UP) return true;
-
-        // If nothing above hit we're at 5
-        if (button == "5" && !(input & BT_DOWN) && !(input & BT_UP) && !(input & bt_left) && !(input & bt_right)) return true;
-        
-        if (button == "L" && input & BT_LIGHT) return true;
-        if (button == "M" && input & BT_MEDIUM) return true;
-        if (button == "H" && input & BT_HEAVY) return true;
-        if (button == "S" && input & BT_SPECIAL) return true;
-        
-        return false;
+		if (button.Length() != 1) return false;
+		return InputHasCode(InputCodeAt(button, 0), input);
     }
     
     bool ButtonDown(string repr) {
@@ -187,31 +128,31 @@ extend class BaseFighter {
 	
         int matching = 0;
         int reprLength = int(repr.Length());
-		String lastMatchingDir = "";
+		int lastMatchingDir = 0;
+		int code = InputCodeAt(repr, 0);
 
         for (int b = BUF_LEN_ACTIONABLE-2; b >= 0; b--) {
 		
             while (
                 (
-                    ButtonInInput(repr.Mid(matching,1), inputQueue[b]) &&
-                    !ButtonInInput(repr.Mid(matching,1), inputQueue[b+1])
-// 					inputQueue[b+1] & BT_MOVECANCEL == 0
+                    InputHasCode(code, inputQueue[b]) &&
+                    !InputHasCode(code, inputQueue[b+1])
                 ) || (
 					reprLength > 3 &&
-					!ButtonInInput(repr.Mid(matching,1), inputQueue[b]) &&
-                    ButtonInInput(repr.Mid(matching,1), inputQueue[b+1])
+					!InputHasCode(code, inputQueue[b]) &&
+                    InputHasCode(code, inputQueue[b+1])
 				)
             ) {
 				if (inputQueue[b+1] & BT_MOVECANCEL) break;
 				
 				if (matching < reprLength-1)
-					lastMatchingDir = repr.Mid(matching,1);
+					lastMatchingDir = code;
 				
 				matching += 1;
-				
+				code = InputCodeAt(repr, matching);
 			}
             
-            if (matching >= reprLength && (reprLength < 4 || ButtonInInput(lastMatchingDir, inputQueue[0]))) {
+            if (matching >= reprLength && (reprLength < 4 || InputHasCode(lastMatchingDir, inputQueue[0]))) {
 				
 				inputQueue[1] = BT_MOVECANCEL;
 				for (int i = 2;i<BUF_LEN_ACTIONABLE;i++)
@@ -219,13 +160,9 @@ extend class BaseFighter {
 				
 				// Since we've cancelled, no need to keep the window open
 				canceltics = 0;
-                
-// 				Console.Printf("Found %s!", repr);
                 return true;
             }
         }
-        
-        // Special condition, the last DIRECTION should be held instead of pressed
         
         return false;
     }

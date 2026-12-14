@@ -1,7 +1,16 @@
 class BaseFighter : Actor abstract {
-	AncestorReminderer rollbackHandler;
-	FightState fightState;
-	bool rollbackManaged;
+	// Not saved: WorldLoaded attaches a fresh session after a load.
+	transient RollbackSession session;
+
+	StateLabel pendingCancelMove;
+	State pendingCancelSourceState;
+	int pendingCancelSourceTics;
+	bool pendingCancelMoveValid;
+
+	// Passed from SimPhysicsStep to SimStateStep within one frame. Recomputed
+	// every frame, so rollback snapshots don't need them.
+	bool landedThisFrame;
+	bool frozenThisFrame;
 
 	Default {
 	Radius 12;
@@ -30,67 +39,97 @@ class BaseFighter : Actor abstract {
 		PhysicsPostBeginPlay();
 	}
 	
+	// While a session is attached it advances this fighter (see SimTick) and
+	// the world thinker tick does nothing, so gameplay never runs twice.
 	override void Tick() {
-		bTick();
+		if (session) return;
+
+		// No match simulation (e.g. a map without both fighters): sample this
+		// player's controls directly and tick like an ordinary actor.
+		int buttons = players[0].cmd.buttons;
+		if (pIdx == 1)
+			buttons = playeringame[1] ? players[1].cmd.buttons : MapLocalCoopInput(buttons);
+		SetFrameInput(buttons);
+		SimTick();
 	}
 
-	// Hold the source animation frame for a queued move cancel without an
-	// extra blank state in every move sequence.
-	void TickActorWithMoveCancel() {
-		if (!HasPendingMoveCancel()) {
-			Super.Tick();
-			return;
-		}
+	// A queued move cancel holds the source state for one tic. If another
+	// action changed that state first, discard the request.
+	bool HasPendingMoveCancel() {
+		if (!pendingCancelMoveValid) return false;
+		if (curstate == pendingCancelSourceState && tics == pendingCancelSourceTics)
+			return true;
 
-		State sourceState = curstate;
-		int sourceTics = tics;
-		if (sourceTics > 0) tics = sourceTics + 1;
+		pendingCancelMoveValid = false;
+		pendingCancelSourceState = null;
+		return false;
+	}
+
+	void ApplyPendingMoveCancel() {
+		StateLabel nextMove = pendingCancelMove;
+		pendingCancelMoveValid = false;
+		pendingCancelSourceState = null;
+		SetStateLabel(nextMove);
+	}
+
+	// Advance one simulation frame using the input set by SetFrameInput, for
+	// a fighter ticking on its own. A match session runs the two phases for
+	// both fighters in turn instead (see RollbackSession.RunFrame).
+	void SimTick() {
+		SimPhysicsStep();
+		SimStateStep();
+	}
+
+	// Phase 1: movement, gravity, landing detection and push-apart. This runs
+	// for both fighters before either state machine, so whatever a state does
+	// to a fighter (a grab carrying its victim, a throw dropping it to the
+	// floor, hitstun knockback) has the last word on the frame instead of
+	// being moved again by physics straight after.
+	void SimPhysicsStep() {
+		// Frames can run outside the world ticker (rollback speculation and
+		// replays), where the engine doesn't reset interpolation for us.
+		ClearInterpolation();
+
+		bool wasAirborne = Pos.Z != FloorZ;
+		frozenThisFrame = freezetics > 0;
+
+		// Run the engine tick with the state countdown held, so it only moves
+		// the actor (or uses up a freeze tic). SimStateStep advances the state.
+		State heldState = curstate;
+		int heldTics = tics;
+		tics = -1;
 		Super.Tick();
+		if (curstate == heldState) tics = heldTics;
 
-		if (curstate == sourceState) {
-			if (sourceTics > 0) tics = sourceTics;
-			if (HasPendingMoveCancel()) ApplyPendingMoveCancel();
-		} else {
-			pendingCancelMoveValid = false;
-			pendingCancelSourceState = null;
-		}
-	}
+		// Only a fall that physics carried to the floor counts as landing. A
+		// state that puts a fighter on the floor with SetOrigin (a throw
+		// dropping its victim) is not a landing and must not cancel to LAND.
+		landedThisFrame = wasAirborne && Pos.Z == FloorZ;
 
-	void bTick() {
-		// Networked matches are advanced by AncestorReminderer in a stable
-		// player order. Actor thinker ticks must not advance gameplay a second time.
-		if (rollbackManaged) return;
-
-		TickActorWithMoveCancel();
-		InputTick();
-		MovesTick();
-		ContextTick();
 		PhysicsTick();
 	}
 
-	void EnableRollbackSimulation() {
-		InitializeFightState();
-		rollbackManaged = true;
-	}
+	// Phase 2: animation state, input buffer and move logic.
+	void SimStateStep() {
+		// A queued move cancel holds its source frame for one tic, then takes
+		// effect, even during hitstop.
+		if (HasPendingMoveCancel())
+			ApplyPendingMoveCancel();
+		// A hit earlier in this phase may have just set freezetics. Hold the
+		// state then too, so hitstop lasts the same whichever fighter ticks first.
+		else if (!frozenThisFrame && freezetics <= 0)
+			AdvanceState();
 
-	void BeginRollbackTic(int simulationTic, int input) {
-		rollbackInputOverrideActive = true;
-		rollbackInputOverrideTic = simulationTic;
-		rollbackInputOverride = input;
-	}
-
-	void RunRollbackTic() {
-		TickActorWithMoveCancel();
-		AdvanceRollbackMove();
 		InputTick();
 		MovesTick();
 		ContextTick();
-		PhysicsTick();
 	}
 
-	void EndRollbackTic() {
-		rollbackInputOverrideActive = false;
-		hasInputSample = false;
+	// The state countdown from the engine's Actor.Tick, which SimPhysicsStep
+	// holds while the engine moves the actor.
+	void AdvanceState() {
+		if (tics == -1) return;
+		if (--tics <= 0) SetState(curstate.NextState);
 	}
 }
 
@@ -99,4 +138,4 @@ class BaseFighter : Actor abstract {
 #include "zscript/fighter_base/basefighter_physics.zs"
 #include "zscript/fighter_base/basefighter_moves.zs"
 #include "zscript/fighter_base/basefighter_combo.zs"
-#include "zscript/fighter_base/fight_state.zs"
+#include "zscript/fighter_base/fighter_snapshot.zs"

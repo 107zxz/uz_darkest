@@ -1,20 +1,33 @@
-class RollbackHitEffect : Actor abstract {
-	int rollbackBornTic;
+// Hit sparks. Client-side: purely visual, never part of the synchronized
+// world, and unaffected by the engine's own prediction cleanup. That lets the
+// rollback session spawn them from speculative frames and remove or keep
+// them when it replays.
+class FighterHitEffect : Actor abstract {
+	int bornFrame;       // simulation frame that spawned this
+	int ownerIdx;        // pIdx of the fighter whose hit spawned it
+	bool pendingReplay;  // rewound; removed unless the replay spawns it again
+
+	Default {
+		+CLIENTSIDE;
+	}
 
 	virtual double HitEffectVerticalOffset() { return -32; }
 
-	void InitializeHitEffect(BaseFighter source, BaseFighter victim) {
+	void PlaceHitEffect(vector3 basePos, BaseFighter source, BaseFighter victim) {
 		if (source == null) return;
 		bXFLIP = source.bXFLIP;
 		int offsetMult = bXFLIP ? -1 : 1;
-		double effectZ = (victim ? victim.Pos.Z + victim.Height * 0.5 : Pos.Z) + HitEffectVerticalOffset();
-		SetOrigin((Pos.X + 8 * offsetMult, Pos.Y, effectZ), false);
-		rollbackBornTic = source.rollbackHandler ? source.rollbackHandler.rollbackCurrentTic : -1;
+		double effectZ = (victim ? victim.Pos.Z + victim.Height * 0.5 : basePos.Z) + HitEffectVerticalOffset();
+		SetOrigin((basePos.X + 8 * offsetMult, basePos.Y, effectZ), false);
+	}
+
+	void InitializeHitEffect(BaseFighter source, BaseFighter victim) {
+		PlaceHitEffect(Pos, source, victim);
 		SetStateLabel('Visible');
 	}
 }
 
-class SmashPuff : RollbackHitEffect {
+class SmashPuff : FighterHitEffect {
 
 	Default {
 		Scale 0.25;
@@ -33,7 +46,7 @@ class SmashPuff : RollbackHitEffect {
 	}
 }
 
-class BlockPuff : RollbackHitEffect {
+class BlockPuff : FighterHitEffect {
 
 	Default {
 		Scale 0.1;
@@ -52,7 +65,7 @@ class BlockPuff : RollbackHitEffect {
 	}
 }
 
-class SlashPuff : RollbackHitEffect {
+class SlashPuff : FighterHitEffect {
 	override double HitEffectVerticalOffset() { return -96; }
 
 	Default {
@@ -60,7 +73,6 @@ class SlashPuff : RollbackHitEffect {
 		+NOGRAVITY;
 		+BRIGHT;
 		+NOINTERACTION;
-		+NOROLLBACK;
 		Height 1;
 	}
 
