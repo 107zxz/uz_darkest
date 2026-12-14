@@ -11,15 +11,12 @@ class Ancestor : PlayerPawn {
     }
     
         
-    void Setup() {
-        // Spawn in a fighter
-        ThinkerIterator fighterFinder = ThinkerIterator.Create("BaseFighter");
-        allFighters[0] = (BaseFighter)(fighterFinder.Next());
-        allFighters[1] = (BaseFighter)(fighterFinder.Next());
-        
-        
-        if (!allFighters[1]) allFighters[1] = allFighters[0];
-        
+    // The fighters by player (pIdx), from BaseFighter.PairFighters. With only
+    // one fighter on the map, both slots show it.
+    void Setup(BaseFighter f0, BaseFighter f1) {
+        allFighters[0] = f0 ? f0 : f1;
+        allFighters[1] = f1 ? f1 : f0;
+
         Player.FOV = 95;
 		Player.ViewZ = 56.0;
     }
@@ -54,11 +51,13 @@ class AncestorReminderer : StaticEventHandler {
 		// UZDoom's base tick is 35 Hz. A 0.583333 scale advances 60 game tics
 		// per real second while keeping the engine's wall-clock pacing correct.
 		CVar.FindCVar('i_timescale').SetFloat(1.5833333333);
-		((Ancestor)(players[consoleplayer].mo)).Setup();
-		((Ancestor)(players[consoleplayer].mo)).allFighters[0].PostBeginPlay();
-		((Ancestor)(players[consoleplayer].mo)).allFighters[1].PostBeginPlay();
 
-		session = RollbackSession.Create();
+		// The one place the fighters are found and paired. Everything else
+		// (camera, status bar, rollback session) takes them from here.
+		BaseFighter f0, f1;
+		BaseFighter.PairFighters(f0, f1);
+		((Ancestor)(players[consoleplayer].mo)).Setup(f0, f1);
+		session = RollbackSession.Create(f0, f1);
 	}
 
 	override void WorldUnloaded (WorldEvent e) {

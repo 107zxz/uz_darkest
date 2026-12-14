@@ -99,15 +99,7 @@ class RollbackSession play {
 
 	// Returns null unless both player slots have a fighter. The fighters then
 	// tick themselves (BaseFighter.Tick).
-	static RollbackSession Create() {
-		BaseFighter fighter0;
-		BaseFighter fighter1;
-		ThinkerIterator it = ThinkerIterator.Create("BaseFighter");
-		BaseFighter f;
-		while (f = BaseFighter(it.Next())) {
-			if (f.pIdx == 0 && !fighter0) fighter0 = f;
-			else if (f.pIdx == 1 && !fighter1) fighter1 = f;
-		}
+	static RollbackSession Create(BaseFighter fighter0, BaseFighter fighter1) {
 		if (!fighter0 || !fighter1) return null;
 
 		// Called from WorldLoaded, never while the engine is predicting, so

@@ -1,3 +1,6 @@
+// Character select: 0 = the fighter the map places, otherwise a class from
+// BaseFighter.FighterClassFor (see FighterOptions in menudef.txt). Applied on
+// the next map start.
 server int sv_p1fighter = 0;
 server int sv_p2fighter = 0;
 

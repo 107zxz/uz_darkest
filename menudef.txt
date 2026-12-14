@@ -1,8 +1,11 @@
+// Values must match BaseFighter.FighterClassFor.
 OptionValue "FighterOptions"
 {
-	0, "Abbey"
-	1, "Lilya"
-	2, "Fetch"
+	0, "Map default"
+	1, "Abbey"
+	2, "Lilya"
+	3, "Fetch"
+	4, "Mishka"
 }
 
 OptionValue "DummyBlocking"
@@ -51,8 +54,8 @@ OptionMenu "MainMenu"
 	
 	StaticText "Training Options"
 	Command "Reset Positions", "map map01", 1, 1
-// 	Option "P1 Character", "sv_p1fighter", "FighterOptions", "", 1
-// 	Option "P2 Character", "sv_p2fighter", "FighterOptions", "", 1
+	Option "P1 Character", "sv_p1fighter", "FighterOptions", "", 1
+	Option "P2 Character", "sv_p2fighter", "FighterOptions", "", 1
 	Option "P2 Guard", "sv_trainingblock", "DummyBlocking", "", 1
 	Option "Automatic Health Regen", "sv_trainingregen", "DummyBlocking", "", 1
 	

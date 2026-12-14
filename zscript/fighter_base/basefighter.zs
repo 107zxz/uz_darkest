@@ -50,8 +50,10 @@ class BaseFighter : Actor abstract {
 	+BUDDHA;
 	}
 	
-	override void PostBeginPlay() {
-		ContextPostBeginPlay();
+	// Setup that doesn't depend on the other fighter. Pairing (pIdx, otherP)
+	// happens in PairFighters once the level is loaded.
+	override void BeginPlay() {
+		Super.BeginPlay();
 		BuildMoveList();
 	}
 	

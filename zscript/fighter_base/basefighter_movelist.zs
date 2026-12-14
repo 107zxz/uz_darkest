@@ -65,7 +65,7 @@ extend class BaseFighter {
 	}
 
 	void BuildMoveList() {
-		// PostBeginPlay can run more than once (WorldLoaded calls it again).
+		// Rebuilding must not duplicate the list.
 		groundMoveList.Clear();
 		airMoveList.Clear();
 		SetupMoves();
