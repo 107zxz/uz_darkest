@@ -22,67 +22,38 @@ class BlankBar : BaseStatusBar {
 	
 	void UpdateChain(BaseFighter p, bool rightSide) {
 		int comboLength = p.combo != null ? p.combo.hits : 0;
-		if (comboLength > 1) {
-			if (rightSide) chainFade2 = 1.0;
-			else chainFade = 1.0;
-		} else {
-		
-			if (rightSide) {
-				chainFade2 -= 2.0/60.0;
-			} else {
-				chainFade -= 2.0/60.0;
-			}
-		}
+		double fade = rightSide ? chainFade2 : chainFade;
+		fade = comboLength > 1 ? 1.0 : fade - 2.0/60.0;
+		if (rightSide) chainFade2 = fade;
+		else chainFade = fade;
 	}
-	
+
 	void DrawChain(BaseFighter p, bool rightSide) {
-		
-		string chainTex = "textures/CHAIN.ase";
-		string chainBreakTex = "textures/CHAINBROKEN.ase";
-		int chainFlags = DI_SCREEN_LEFT_TOP|DI_ITEM_LEFT_TOP;
-		
-		if (rightSide) {
-			chainTex = "textures/CHAIN2.ase";
-			chainBreakTex = "textures/CHAINBROKEN2.ase";
-			chainFlags = DI_SCREEN_RIGHT_TOP|DI_ITEM_RIGHT_TOP;
-		}
-	
-		int comboLength = 0;
-		if (p.combo != null)
-			comboLength = p.combo.hits;
-		int comboChain = 1;
-		if (p.combo != null)
-			comboChain = p.combo.chain;
-			
+		// Everything mirrors across the screen for the right-hand player.
+		int side = rightSide ? -1 : 1;
+		string chainTex = rightSide ? "textures/CHAIN2.ase" : "textures/CHAIN.ase";
+		string chainBreakTex = rightSide ? "textures/CHAINBROKEN2.ase" : "textures/CHAINBROKEN.ase";
+		int chainFlags = rightSide ? DI_SCREEN_RIGHT_TOP|DI_ITEM_RIGHT_TOP : DI_SCREEN_LEFT_TOP|DI_ITEM_LEFT_TOP;
+		double fade = rightSide ? chainFade2 : chainFade;
+
+		int comboLength = p.combo != null ? p.combo.hits : 0;
+		int comboChain = p.combo != null ? p.combo.chain : 1;
+
 		if (comboLength > 1) {
-			if (comboChain < 1) {
-				if (!rightSide) DrawImage(chainTex,(-96-64,-72+72), chainFlags,0.4);
-				else DrawImage(chainTex,((-96-64)*-1,-72+72), chainFlags,0.4);
-			}
-			if (comboChain < 2) {
-				if (!rightSide) DrawImage(chainTex,(-96,-72+72), chainFlags,0.4);
-				else DrawImage(chainTex,((-96)*-1,-72+72), chainFlags,0.4);
-			}
-			if (comboChain < 3) {
-				if (!rightSide) DrawImage(chainTex,(-32,-72+72), chainFlags,0.4);
-				else DrawImage(chainTex,((-32)*-1,-72+72), chainFlags,0.4);
-			}
+			// One link per chain still available.
+			if (comboChain < 1) DrawImage(chainTex, ((-96-64) * side, 0), chainFlags, 0.4);
+			if (comboChain < 2) DrawImage(chainTex, (-96 * side, 0), chainFlags, 0.4);
+			if (comboChain < 3) DrawImage(chainTex, (-32 * side, 0), chainFlags, 0.4);
 		} else {
-		
-			if (rightSide) {
-				DrawImage(chainBreakTex,(32,-32+72), chainFlags,chainFade2);
-			} else {
-				DrawImage(chainBreakTex,(-32,-32+72), chainFlags,chainFade);
-			}
-		} 
-		
-		if (rightSide) {
-			DrawString(trainingFont,String.Format("Chain %d", comboChain+1), (720,64+48),9,Font.CR_ICE,chainFade2,-1,4,(2,2));
-			DrawString(trainingFont,String.Format("Hits: %d", comboLength), (720-12,86+48),9,Font.CR_LIGHTBLUE,chainFade2,-1,4,(3,3));
-		} else {
-			DrawString(trainingFont,String.Format("Chain %d", comboChain+1), (64,64+48),9,Font.CR_ICE,chainFade,-1,4,(2,2));
-			DrawString(trainingFont,String.Format("Hits: %d", comboLength), (72,86+48),9,Font.CR_BRICK,chainFade,-1,4,(3,3));
+			DrawImage(chainBreakTex, (-32 * side, 40), chainFlags, fade);
 		}
+
+		// The text isn't mirrored exactly (positions and colour differ).
+		int chainX = rightSide ? 720 : 64;
+		int hitsX = rightSide ? 708 : 72;
+		int hitsColor = rightSide ? Font.CR_LIGHTBLUE : Font.CR_BRICK;
+		DrawString(trainingFont, String.Format("Chain %d", comboChain+1), (chainX, 112), 9, Font.CR_ICE, fade, -1, 4, (2,2));
+		DrawString(trainingFont, String.Format("Hits: %d", comboLength), (hitsX, 134), 9, hitsColor, fade, -1, 4, (3,3));
 	}
 	
 	// Rounds are decided by the rollback session (see MatchState), so every

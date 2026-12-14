@@ -68,7 +68,7 @@ class Mishka : BaseFighter {
 	Goto IDLE;
 	
 	GRAB:
-	EBGB A 5 {Vel.X += ((1-Angle / 90)*2) * FRAME_DELTA;}
+	EBGB A 5 {Vel.X += (Facing()*2) * FRAME_DELTA;}
 	TNT1 A 0 {
 		if (HitLine(32,(0,0),0,'SmashPuff',(0,0),'GRAB',MOVE_GRAB | MOVE_NOCANCEL | MOVE_NOHITAIR)) {
 			SetStateLabel("THROW");
@@ -85,16 +85,16 @@ class Mishka : BaseFighter {
 	EBAR A 2 {
 		SetOrigin((Pos.X,0,Pos.Z+1),true);
 		Vel.Z = (8) * FRAME_DELTA;
-		Vel.X = (3 * (1-Angle/90)) * FRAME_DELTA;
+		Vel.X = (3 * Facing()) * FRAME_DELTA;
 	}
 	EBAR AAAAAAAAAAAAAAAAAAAA 2 {
 		otherP.SetStateLabel("PAIN");
-		otherP.SetOrigin((Pos.X-20* (1-Angle/90),0,Pos.Z+30),true);
+		otherP.SetOrigin((Pos.X-20* Facing(),0,Pos.Z+30),true);
 		inAir = false;
 	}
 	EB22 A 2 {
 		SetOrigin((Pos.X,0,0),true);
-		otherP.SetOrigin((Pos.X+20 * (1-Angle/90),0,0),true);
+		otherP.SetOrigin((Pos.X+20 * Facing(),0,0),true);
 		HitLine(96,(0,0),HITSTUN_HEAVY,'SlashPuff',(0.8,6),'THROW', MOVE_NOCANCEL);
 	}
 	EB22 B 3 {
@@ -236,9 +236,9 @@ class Mishka : BaseFighter {
 	214L:
 	---- A 2;
 	EBQB DEGG 2;
-	EBQB HHII 2 {Vel.X = (6 * (1-Angle/90)) * FRAME_DELTA;}
+	EBQB HHII 2 {Vel.X = (6 * Facing()) * FRAME_DELTA;}
 	EBCH A 3 {
-		SetOrigin((Pos.X + 40*(1-Angle/90),0,Pos.Z),false);
+		SetOrigin((Pos.X + 40*Facing(),0,Pos.Z),false);
 	}
 	Goto IDLE;
 	

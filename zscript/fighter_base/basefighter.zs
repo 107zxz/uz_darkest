@@ -52,6 +52,7 @@ class BaseFighter : Actor abstract {
 	
 	override void PostBeginPlay() {
 		ContextPostBeginPlay();
+		BuildMoveList();
 	}
 	
 	// While a session is attached it advances this fighter (see SimTick) and
@@ -93,6 +94,7 @@ class BaseFighter : Actor abstract {
 	void SimTick() {
 		SimPhysicsStep();
 		SimStateStep();
+		FlushWhiffEffect();
 	}
 
 	// Phase 1: movement, gravity, landing detection and push-apart. This runs
@@ -151,5 +153,6 @@ class BaseFighter : Actor abstract {
 #include "zscript/fighter_base/basefighter_input.zs"
 #include "zscript/fighter_base/basefighter_physics.zs"
 #include "zscript/fighter_base/basefighter_moves.zs"
+#include "zscript/fighter_base/basefighter_movelist.zs"
 #include "zscript/fighter_base/basefighter_combo.zs"
 #include "zscript/fighter_base/fighter_snapshot.zs"

@@ -454,6 +454,8 @@ class RollbackSession play {
 		fighters[1].SimPhysicsStep();
 		fighters[0].SimStateStep();
 		fighters[1].SimStateStep();
+		fighters[0].FlushWhiffEffect();
+		fighters[1].FlushWhiffEffect();
 		StepMatch(frame, input0, input1);
 	}
 

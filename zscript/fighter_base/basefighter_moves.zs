@@ -28,14 +28,14 @@ extend class BaseFighter {
 	void MovesTick() {
 	
 		// DEBUG: Heal outside of combos
-		if (!otherP.combo && Cvar.FindCVar("sv_trainingregen").GetBool())
+		if (!otherP.combo && TrainingRegen())
 			GiveBody(3);
 		// Death
-		else if (Health < 18) {
+		else if (Health < MatchState.KO_HEALTH) {
 			CancelIfDifferent('FALL');
 			return;
-		} else if (otherP.Health < 18) {
-			if (InStateSequence(curstate, ResolveState("IDLE")) || InStateSequence(curstate, ResolveState("JUMP")))
+		} else if (otherP.Health < MatchState.KO_HEALTH) {
+			if (InSequence("IDLE") || InSequence("JUMP"))
 				CancelIfDifferent('WIN');
 			return;
 		}
@@ -43,20 +43,19 @@ extend class BaseFighter {
 		// This one's important, if we land in an air move early cancel it.
 		// Also if you're getting hit and land end the combo
 		if (landedThisFrame && inAir) {
-// 			Console.Printf("Hiii");
 			SetStateLabel("LAND");
-			inAir = Pos.Z != FloorZ;
+			inAir = !IsGrounded();
 			Vel.Z = 0;
 			return;
 		}
-		inAir = Pos.Z != FloorZ;
+		inAir = !IsGrounded();
 
-		if (InStateSequence(curstate, ResolveState("IDLE"))) HandleIdle();
-		if (InStateSequence(curstate, ResolveState("CROUCH"))) HandleCrouch();
-		if (InStateSequence(curstate, ResolveState("JUMP"))) HandleJump();
-		if (InStateSequence(curstate, ResolveState("WALK"))) HandleWalk();
-		if (InStateSequence(curstate, ResolveState("RUN"))) HandleRun();
-		if (InStateSequence(curstate, ResolveState("BACKDASH"))) HandleBackdash();
+		if (InSequence("IDLE")) HandleIdle();
+		if (InSequence("CROUCH")) HandleCrouch();
+		if (InSequence("JUMP")) HandleJump();
+		if (InSequence("WALK")) HandleWalk();
+		if (InSequence("RUN")) HandleRun();
+		if (InSequence("BACKDASH")) HandleBackdash();
 			
 		// Cancels
 		if (cancelTics > 0) {
@@ -64,11 +63,7 @@ extend class BaseFighter {
 			
 			if (!inAir) {
 				if (ButtonDown("8") || CheckSpecialInput("8")) {
-					if (ButtonPressed(BT_MOVELEFT)) Vel.X = -2 * FRAME_DELTA;
-					if (ButtonPressed(BT_MOVERIGHT)) Vel.X = 2 * FRAME_DELTA;
-					Vel.Z = 10 * FRAME_DELTA;
-					SetOrigin((Pos.X,Pos.Y,Pos.Z+1),false);
-					SetStateLabel("JUMP");
+					JumpFromInput();
 					AirMoves();
 				} else GroundMoves();
 			} else {
@@ -80,16 +75,16 @@ extend class BaseFighter {
 	void IAmHit(BaseFighter inflictor, int dmg, Vector2 knockback, bool blocked, Name moveName, int flags) {
 		if (blocked) {
 			// if (!(flags & MOVE_NOSCREENFREEZE))
-			freezetics = ((dmg / 2) * 60 + 17) / 35;
-			Vel = (knockback.X * FRAME_DELTA * -(1-Angle / 90),0,0);
-			inflictor.Vel += (knockback.X * FRAME_DELTA * (1-Angle / 90),0,0);
+			freezetics = To60Hz(dmg / 2);
+			Vel = (knockback.X * FRAME_DELTA * -Facing(),0,0);
+			inflictor.Vel += (knockback.X * FRAME_DELTA * Facing(),0,0);
 			
-			if ((ButtonDown("2") && !inAir) || (CVar.FindCVar("sv_trainingblock").GetBool() && flags & MOVE_BLOCKLOW))
+			if ((ButtonDown("2") && !inAir) || (TrainingBlock() && flags & MOVE_BLOCKLOW))
 				SetStateLabel('CROUCHBLOCK');
 			else
 				SetStateLabel('BLOCK');
 
-			ScreenShake(dmg/4, ((dmg / 3) * 60 + 17) / 35);
+			ScreenShake(dmg/4, To60Hz(dmg / 3));
 			return;
 		}
 		
@@ -101,8 +96,8 @@ extend class BaseFighter {
 		inflictor.combo.AddMoveToCombo(moveName, dmg/7.0*0.1+0.9);
 		
 		if (!(flags & MOVE_NOSCREENFREEZE))
-			freezetics = (dmg * 60 + 17) / 35;
-		Vel = (knockback.X * FRAME_DELTA * -(1-Angle / 90),0,knockback.Y * FRAME_DELTA);
+			freezetics = To60Hz(dmg);
+		Vel = (knockback.X * FRAME_DELTA * -Facing(),0,knockback.Y * FRAME_DELTA);
 		
 		// Juggle bonus
 		if (inAir)
@@ -114,7 +109,7 @@ extend class BaseFighter {
 		} else
 			SetStateLabel('PAIN');
 
-		ScreenShake(dmg/3, ((dmg / 2) * 60 + 17) / 35);
+		ScreenShake(dmg/3, To60Hz(dmg / 2));
 	}
 
 	// Health and knockback from a hit, applied directly instead of through
@@ -135,7 +130,7 @@ extend class BaseFighter {
 		// The engine pushes along the attacker-to-victim angle. Fighters share
 		// one line, so that is just a sign. (If they overlap exactly it picks a
 		// random angle; use the attacker's facing so the result is deterministic.)
-		double dir = 1 - inflictor.Angle / 90;
+		double dir = inflictor.Facing();
 		if (Pos.X > inflictor.Pos.X) dir = 1;
 		else if (Pos.X < inflictor.Pos.X) dir = -1;
 		Vel.X += thrust * dir;
@@ -163,25 +158,14 @@ extend class BaseFighter {
 		if (flags & MOVE_BLOCKHIGH && otherP.ButtonPressed(BT_BACK))
 			blocked = false;
 			
-		blocked |= CVar.FindCVar("sv_trainingblock").GetBool();
+		blocked |= TrainingBlock();
 		
-		if (!otherP.curState.InStateSequence(otherP.ResolveState('IDLE')) &&
-			!otherP.curState.InStateSequence(otherP.ResolveState('BLOCK')) &&
-			!otherP.curState.InStateSequence(otherP.ResolveState('CROUCHBLOCK')) &&
-			!otherP.curState.InStateSequence(otherP.ResolveState('WALK')) &&
-			!otherP.curState.InStateSequence(otherP.ResolveState('CROUCH')) &&
-			!otherP.curState.InStateSequence(otherP.ResolveState('JUMP'))
-		) {
-			blocked = false; 
-		}
+		if (!otherP.CanBlockNow()) blocked = false;
 		
 		if (flags & MOVE_UNBLOCKABLE) blocked = false;
 		
 		if (flags & MOVE_GRAB) {
-			if (otherP.curState.InStateSequence(otherP.ResolveState('BLOCK')) ||
-			otherP.curState.InStateSequence(otherP.ResolveState('CROUCHBLOCK'))) {
-				return false;
-			}
+			if (otherP.IsBlocking()) return false;
 			
 			blocked = false;
 		}
@@ -200,7 +184,12 @@ extend class BaseFighter {
 			// Where LineAttack placed its puff: backed off the hit point by 10
 			// for an actor, 4 for a wall or plane.
 			vector3 effectPos = t.HitLocation - t.HitDir * (hitVictim ? 10 : 4);
-			SpawnHitEffect(pufftype, effectPos, hitVictim);
+			if (hitVictim) {
+				SpawnHitEffect(pufftype, effectPos, hitVictim);
+				victimEffectThisFrame = true;
+			} else {
+				QueueWhiffEffect(pufftype, effectPos);
+			}
 		}
 
 		if (hitVictim) {
@@ -212,14 +201,39 @@ extend class BaseFighter {
 			
 			
 			if (!(flags & MOVE_NOSCREENFREEZE))
-				freezetics = (dmg * 60 + 17) / 35;
-			Vel += (selfKnockback.X * FRAME_DELTA * (1-Angle / 90),0,selfKnockback.Y * FRAME_DELTA);
+				freezetics = To60Hz(dmg);
+			Vel += (selfKnockback.X * FRAME_DELTA * Facing(),0,selfKnockback.Y * FRAME_DELTA);
 			
 			if (!(flags & MOVE_NOCANCEL))
-				cancelTics = ((dmg + 8) * 60 + 17) / 35;
+				cancelTics = To60Hz(dmg + 8);
 		}
 		
 		return hitVictim != null;
+	}
+
+	// Moves probe with several HitLines in a row (HitLine(a) || HitLine(b)).
+	// A probe that only hits a wall or plane would spark on every probe, and
+	// next to the spark on the opponent if a later probe connects. Keep the
+	// first such spark of the frame and only show it if nothing was hit.
+	// Cosmetic and flushed within the frame, so snapshots never need it.
+	bool whiffPending;
+	Name whiffEffectType;
+	vector3 whiffEffectPos;
+	bool victimEffectThisFrame;
+
+	void QueueWhiffEffect(Name effectType, vector3 effectPos) {
+		if (whiffPending) return;
+		whiffPending = true;
+		whiffEffectType = effectType;
+		whiffEffectPos = effectPos;
+	}
+
+	// Called once per frame after both fighters' state steps.
+	void FlushWhiffEffect() {
+		if (whiffPending && !victimEffectThisFrame)
+			SpawnHitEffect(whiffEffectType, whiffEffectPos, null);
+		whiffPending = false;
+		victimEffectThisFrame = false;
 	}
 
 	void SpawnHitEffect(Name effectType, vector3 effectPos, BaseFighter victim) {
@@ -235,12 +249,12 @@ extend class BaseFighter {
 	}
 	
 	void CancelIfDifferent(StateLabel newState) {
-		if (!curState.InStateSequence(ResolveState(newState)))
+		if (!InSequence(newState))
 			SetStateLabel(newState);
 	}
 
 	void CancelToMove(StateLabel move) {
-		if (pendingCancelMoveValid || curState.InStateSequence(ResolveState(move)))
+		if (pendingCancelMoveValid || InSequence(move))
 			return;
 
 		pendingCancelMove = move;
@@ -251,9 +265,6 @@ extend class BaseFighter {
 	
 	virtual void HandleIdle() {
 	
-		// TRAINING MODE EXCLUSIVE. Regen hp
-		
-		
 		// End combo
 		if (otherP.combo)
 			otherP.combo = null;
@@ -279,14 +290,7 @@ extend class BaseFighter {
 		
 		GroundMoves();
 		
-		if ((ButtonPressed(BT_FORWARD)) && (Pos.Z == FloorZ)) {
-		
-			if (ButtonPressed(BT_MOVELEFT)) Vel.X = -2 * FRAME_DELTA;
-			if (ButtonPressed(BT_MOVERIGHT)) Vel.X = 2 * FRAME_DELTA;
-			Vel.Z = 10 * FRAME_DELTA;
-			SetOrigin((Pos.X,Pos.Y,Pos.Z+1),false);
-			SetStateLabel("JUMP");
-		}
+		if (ButtonPressed(BT_FORWARD) && IsGrounded()) JumpFromInput();
 	}
 	
 	void HandleWalk() {
@@ -304,25 +308,17 @@ extend class BaseFighter {
 		
 		GroundMoves();
 		
-		if ((ButtonPressed(BT_FORWARD)) && Pos.Z == FloorZ) {
-			if (ButtonPressed(BT_MOVELEFT)) Vel.X = -2 * FRAME_DELTA;
-			if (ButtonPressed(BT_MOVERIGHT)) Vel.X = 2 * FRAME_DELTA;
-			Vel.Z = 10 * FRAME_DELTA;
-			SetOrigin((Pos.X,Pos.Y,Pos.Z+1),false);
-			SetStateLabel("JUMP");
-		}
+		if (ButtonPressed(BT_FORWARD) && IsGrounded()) JumpFromInput();
 	}
 	
 	void HandleRun() {
 		cancelTics = 0;
 		if (ButtonPressed(bt_right)) {
-			SetOrigin((Pos.X + 5 * FRAME_DELTA * (1-Angle / 90), Pos.Y, Pos.Z), true);
+			SetOrigin((Pos.X + 5 * FRAME_DELTA * Facing(), Pos.Y, Pos.Z), true);
 			
 			if (ButtonDown("9")) {
-				Vel.Z = 10 * FRAME_DELTA;
-				Vel.X = 5 * FRAME_DELTA * (1-Angle / 90);
-				SetOrigin((Pos.X,Pos.Y,Pos.Z+1),false);
-				SetStateLabel("JUMP");
+				Vel.X = 5 * FRAME_DELTA * Facing();
+				StartJump();
 				return;
 			}
 			
@@ -335,7 +331,7 @@ extend class BaseFighter {
 	
 	void HandleBackdash() {
 		cancelTics = 0;
-		SetOrigin((Pos.X - 7 * FRAME_DELTA * (1-Angle / 90), Pos.Y, Pos.Z), true);
+		SetOrigin((Pos.X - 7 * FRAME_DELTA * Facing(), Pos.Y, Pos.Z), true);
 	}
 	
 	virtual void HandleCrouch() {
@@ -347,81 +343,70 @@ extend class BaseFighter {
 	}
 	
 	virtual void HandleJump() {
-		
-	
-		if (Pos.Z == FloorZ) {
+		if (IsGrounded()) {
 			Vel.X = 0;
 			SetStateLabel("IDLE");
 			GroundMoves();
-		} else
-		
-		AirMoves();
-	}
-	
-	virtual void GroundMoves() {
-	
-		if (CheckSpecialInput("623H")) {
-			CancelToMove("623H");
-			return;
- 		}
-		if (CheckSpecialInput("214L")) {
-			CancelToMove("214L");
-			return;
- 		}
-		if (CheckSpecialInput("214M")) {
-			CancelToMove("214M");
-			return;
- 		}
-		if (CheckSpecialInput("214H")) {
-			CancelToMove("214H");
-			return;
- 		}
-		if (CheckSpecialInput("236L")) {
-			CancelToMove("236L");
-			return;
- 		}
-		if (CheckSpecialInput("236M")) {
-			CancelToMove("236M");
-			return;
- 		}
-		if (CheckSpecialInput("236H")) {
-			CancelToMove("236H");
-			return;
- 		}
-		
-		// Regular throw
-		if ((ButtonDown("S") && ButtonDown("L"))) {
-			CheckSpecialInput("L");
-			CheckSpecialInput("S");
-// 			Console.Printf("Throw attempt");
-			CancelToMove("GRAB");
-			return;
-		}
-
-		if (CheckSpecialInput("2L")) {CancelToMove("N2P"); return;}
-		if (CheckSpecialInput("2M")) {CancelToMove("N2S"); return;}
-		if (CheckSpecialInput("2H")) {CancelToMove("N2H"); return;}
-		
-		if (ButtonDown("2")) {
-			if (CheckSpecialInput("L")) {CancelToMove("N2P"); return;}
-			if (CheckSpecialInput("M")) {CancelToMove("N2S"); return;}
-			if (CheckSpecialInput("H")) {CancelToMove("N2H"); return;}
 		} else {
-			if (CheckSpecialInput("L")) {CancelToMove("N5P"); return;}
-			if (CheckSpecialInput("M")) {CancelToMove("N5S"); return;}
-			if (CheckSpecialInput("H")) {CancelToMove("N5H"); return;}
+			AirMoves();
 		}
-		
-		// Dash
-		if (CheckSpecialInput("656")) {CancelIfDifferent("RUN"); return;}
-		if (CheckSpecialInput("454") && ButtonPressed(bt_left)) {CancelIfDifferent("BACKDASH"); return;}
-		
-		
 	}
 	
-	virtual void AirMoves() {
-		if (CheckSpecialInput("L")) {CancelToMove("J5P"); return;}
-		if (CheckSpecialInput("M")) {CancelToMove("J5S"); return;}
-		if (CheckSpecialInput("H")) {CancelToMove("J5H"); return;}
+
+	// ---- Helpers -----------------------------------------------------------
+
+	// +1 facing right (Angle 0), -1 facing left (Angle 180).
+	double Facing() {
+		return 1 - Angle / 90;
+	}
+
+	bool IsGrounded() {
+		return Pos.Z == FloorZ;
+	}
+
+	bool InSequence(StateLabel label) {
+		return InStateSequence(curstate, ResolveState(label));
+	}
+
+	// States in which this fighter can block an incoming hit.
+	bool CanBlockNow() {
+		return InSequence("IDLE") || InSequence("BLOCK") || InSequence("CROUCHBLOCK") ||
+			InSequence("WALK") || InSequence("CROUCH") || InSequence("JUMP");
+	}
+
+	bool IsBlocking() {
+		return InSequence("BLOCK") || InSequence("CROUCHBLOCK");
+	}
+
+	// Durations were tuned in 35 Hz tics; the game runs at 60.
+	static int To60Hz(int tics35) {
+		return (tics35 * 60 + 17) / 35;
+	}
+
+	void StartJump() {
+		Vel.Z = 10 * FRAME_DELTA;
+		SetOrigin((Pos.X, Pos.Y, Pos.Z + 1), false);
+		SetStateLabel("JUMP");
+	}
+
+	// Neutral or diagonal jump from the held direction.
+	void JumpFromInput() {
+		if (ButtonPressed(BT_MOVELEFT)) Vel.X = -2 * FRAME_DELTA;
+		if (ButtonPressed(BT_MOVERIGHT)) Vel.X = 2 * FRAME_DELTA;
+		StartJump();
+	}
+
+	// Training options. Server cvars, so the same on every peer.
+	transient CVar trainingBlockVar;
+	transient CVar trainingRegenVar;
+
+	bool TrainingBlock() {
+		if (!trainingBlockVar) trainingBlockVar = CVar.FindCVar('sv_trainingblock');
+		return trainingBlockVar && trainingBlockVar.GetBool();
+	}
+
+	bool TrainingRegen() {
+		if (!trainingRegenVar) trainingRegenVar = CVar.FindCVar('sv_trainingregen');
+		return trainingRegenVar && trainingRegenVar.GetBool();
 	}
 }
