@@ -1,3 +1,7 @@
+class FighterStart : Actor {
+	int pIdx;
+}
+
 class BaseFighter : Actor abstract {
 	// Not saved: WorldLoaded attaches a fresh session after a load.
 	transient RollbackSession session;

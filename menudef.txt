@@ -1,11 +1,10 @@
 // Values must match BaseFighter.FighterClassFor.
 OptionValue "FighterOptions"
 {
-	0, "Map default"
-	1, "Abbey"
-	2, "Lilya"
-	3, "Fetch"
-	4, "Mishka"
+	0, "Abbey"
+	1, "Lilya"
+	2, "Fetch"
+	3, "Mishka"
 }
 
 OptionValue "DummyBlocking"

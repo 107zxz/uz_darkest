@@ -15,10 +15,7 @@ GameInfo {
 }
 
 DoomEdNums {
-	12001 = Lilya
-	12002 = Fetch
-	12003 = Abbey
-	12004 = Mishka
+	12001 = FighterStart
 	11002 = GrassDeco
 	11003 = BushDeco
 	11004 = TreelineDeco
