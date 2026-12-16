@@ -9,9 +9,6 @@ extend class BaseFighter {
 			UnstuckMe();
 	}
 
-	
-	
-	
 	void UnstuckMe() {
 		float delta = Abs(otherP.Pos.X - Pos.X);
 

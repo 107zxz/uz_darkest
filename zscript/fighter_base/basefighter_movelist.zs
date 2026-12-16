@@ -1,10 +1,3 @@
-
-
-
-//
-
-
-
 enum EMoveBindingFlags {
 	MB_CROUCHING = 1,   
 	MB_STANDING = 2,    
@@ -13,7 +6,6 @@ enum EMoveBindingFlags {
 	MB_DIRECT = 8,      
 	                    
 	MB_HOLD_BACK = 16   
-	                    
 }
 
 class MoveBinding {
@@ -26,8 +18,6 @@ extend class BaseFighter {
 	Array<MoveBinding> groundMoveList;
 	Array<MoveBinding> airMoveList;
 
-	
-	
 	virtual void SetupMoves() {
 		
 		AddGroundMove("623H", "623H");
@@ -97,9 +87,6 @@ extend class BaseFighter {
 			if (TryMove(airMoveList[i])) return;
 	}
 
-	
-	
-	
 	bool TryMove(MoveBinding b) {
 		if ((b.flags & MB_CROUCHING) && !ButtonDown("2")) return false;
 		if ((b.flags & MB_STANDING) && ButtonDown("2")) return false;

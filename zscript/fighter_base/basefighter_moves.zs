@@ -22,12 +22,8 @@ extend class BaseFighter {
 	int cancelTics;
 	ComboSequence combo;
 	bool inAir;
-	
-
 
 	void MovesTick() {
-	
-		
 		if (!otherP.combo && TrainingRegen())
 			GiveBody(3);
 		
@@ -39,9 +35,7 @@ extend class BaseFighter {
 				CancelIfDifferent('WIN');
 			return;
 		}
-	
-		
-		
+
 		if (landedThisFrame && inAir) {
 			SetStateLabel("LAND");
 			inAir = !IsGrounded();
@@ -95,7 +89,6 @@ extend class BaseFighter {
 		superMeter += dmg * 0.006;
 		superMeter = min(superMeter, 1.0);
 		
-		
 		if (inflictor.combo == null) {
 			inflictor.combo = ComboSequence.Init(dmg/7.0*0.1+0.9);
 		}
@@ -106,7 +99,7 @@ extend class BaseFighter {
 			freezetics = To60Hz(dmg);
 		Vel = (knockback.X * FRAME_DELTA * -Facing(),0,knockback.Y * FRAME_DELTA);
 		
-		
+		// Extra air juggle
 		if (inAir)
 			Vel += (0, 0, FRAME_DELTA);
 		
@@ -119,12 +112,6 @@ extend class BaseFighter {
 		ScreenShake(dmg/3, To60Hz(dmg / 2));
 	}
 
-	
-	
-	
-	
-	
-	
 	void TakeHitDamage(BaseFighter inflictor, int damage) {
 		if (damage <= 0) return;
 		Health = max(1, Health - damage);
@@ -134,9 +121,6 @@ extend class BaseFighter {
 		double thrust = clamp((damage * 0.125 * kickback) / Mass, 0., 32.);
 		if (thrust < 0.01) return;
 
-		
-		
-		
 		double dir = inflictor.Facing();
 		if (Pos.X > inflictor.Pos.X) dir = 1;
 		else if (Pos.X < inflictor.Pos.X) dir = -1;
@@ -277,6 +261,15 @@ extend class BaseFighter {
 		pendingCancelSourceTics = tics;
 		pendingCancelMoveValid = true;
 	}
+
+
+	void SpawnProjectile(Name projectileType, Vector3 position) {
+		class<Actor> projectileClass = projectileType;
+
+		BaseProjectile newProjectile = BaseProjectile(Spawn(projectileClass, position));
+		newProjectile.setup();
+	}
+
 	
 	virtual void HandleIdle() {
 	
@@ -366,10 +359,6 @@ extend class BaseFighter {
 			AirMoves();
 		}
 	}
-	
-
-	
-
 	
 	double Facing() {
 		return 1 - Angle / 90;

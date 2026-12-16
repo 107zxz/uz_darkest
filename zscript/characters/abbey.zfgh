@@ -8,13 +8,12 @@ class Abbey : BaseFighter {
 	SPAWN:
 	IDLE:
 	EBBF ABCDEFGHIJKLMN 6 {
-		A_SetSize(12);
 		otherP.combo = null;
 	}
 	Loop;
 	
 	CROUCH:
-	EBCH A 2 A_SetSize(12);
+	EBCH A 2;
 	Loop;
 	
 	WALK:
@@ -39,13 +38,11 @@ class Abbey : BaseFighter {
 	
 	PAIN:
 
-	TNT1 A 0 A_SetSize(12);
+	TNT1 A 0;
 	EBHT ABBB 7;
 	Goto IDLE;
 	
 	WALLBOUNCE:
-
-	TNT1 A 0 A_SetSize(12);
 	EBWB AAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBB 2 {
 		if (Pos.X - otherP.Pos.X > 150 && Vel.X > 0) {
 			Vel.Z = (3) * FRAME_DELTA;
@@ -70,11 +67,11 @@ class Abbey : BaseFighter {
 	Loop;
 
 	BLOCK:
-	EBBK AA 9 A_SetSize(12);
+	EBBK AA 9;
 	Goto IDLE;
 	
 	CROUCHBLOCK:
-	EBCB A 17 A_SetSize(12);
+	EBCB A 17;
 	Goto IDLE;
 	
 	GRAB:
@@ -154,11 +151,10 @@ class Abbey : BaseFighter {
 	EB5S B 4;
 	EB5S C 6;
 	EB5S D 3 {
-		A_SetSize(64);
 		HitLine(96,(0,0),HITSTUN_MEDIUM,'SlashPuff',(2,0),'N5S') ||
 		HitLine(96,(0,16),HITSTUN_MEDIUM,'SlashPuff',(2,0),'N5S');
 	}
-	EB5S E 19 A_SetSize(12);
+	EB5S E 19;
 	Goto IDLE;
 	
 	N5H:
@@ -269,4 +265,8 @@ class Abbey : BaseFighter {
 	}
 	Goto IDLE;
 	}
+}
+
+class AbbeyGarlic : BaseProjectile {
+
 }

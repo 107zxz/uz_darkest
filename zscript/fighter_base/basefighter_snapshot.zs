@@ -1,10 +1,3 @@
-
-
-
-
-//
-
-
 class FighterSnapshot play {
 	const USER_SLOTS = 8;
 
@@ -38,7 +31,8 @@ class FighterSnapshot play {
 	bool hasCombo;
 	ComboSequence combo;
 
-	
+	Array<BaseProjectile> ownedProjectiles;
+
 	int userInts[USER_SLOTS];
 	double userDoubles[USER_SLOTS];
 
@@ -76,6 +70,8 @@ class FighterSnapshot play {
 			CopyCombo(f.combo, combo);
 		}
 
+		CopyProjectiles(f.ownedProjectiles, ownedProjectiles);
+
 		f.SaveRollbackState(self);
 	}
 
@@ -107,13 +103,15 @@ class FighterSnapshot play {
 		f.pendingCancelSourceTics = pendingCancelSourceTics;
 		f.pendingCancelMoveValid = pendingCancelMoveValid;
 
+
 		if (!hasCombo) {
 			f.combo = null;
 		} else {
-			
 			if (f.combo == null) f.combo = New('ComboSequence');
 			CopyCombo(combo, f.combo);
 		}
+
+		CopyProjectiles(ownedProjectiles, f.ownedProjectiles);
 
 		f.LoadRollbackState(self);
 	}
@@ -124,18 +122,29 @@ class FighterSnapshot play {
 		to.proration = from.proration;
 		to.usedMoves.Copy(from.usedMoves);
 	}
+
+    static void CopyProjectileState(ProjectileState from, ProjectileState to) {
+        to.projectileState = from.projectileState;
+        to.position = from.position;
+        to.velocity = from.velocity;
+        to.projectileTics = from.projectileTics;
+        to.freezeTics = from.freezeTics;
+    }
+
+	static void CopyProjectiles(Array<BaseProjectile> from, Array<BaseProjectile> to) {
+		to.clear();
+		for (int i = 0; i < from.Size(); i++) {
+			to.push(from[i]);
+		}
+	}
 }
 
 extend class BaseFighter {
-	
-	
 	virtual void SaveRollbackState(FighterSnapshot s) {}
 	virtual void LoadRollbackState(FighterSnapshot s) {}
 }
 
 extend class FighterSnapshot {
-	
-	
 	String Mismatch(BaseFighter f) {
 		if (f.Pos != position) return "position";
 		if (f.Vel != velocity) return "velocity";

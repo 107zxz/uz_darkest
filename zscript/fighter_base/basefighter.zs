@@ -24,6 +24,8 @@ class BaseFighter : Actor abstract {
 	
 	double superMeter;
 	property superMeter: superMeter;
+	
+	Array<BaseProjectile> ownedProjectiles;
 
 	Default {
 	
@@ -64,9 +66,7 @@ class BaseFighter : Actor abstract {
 	
 	override void Tick() {
 		if (session) return;
-
-		
-		
+	
 		int buttons = players[0].cmd.buttons;
 		if (pIdx == 1)
 			buttons = playeringame[1] ? players[1].cmd.buttons : MapLocalCoopInput(buttons);
@@ -93,20 +93,12 @@ class BaseFighter : Actor abstract {
 		SetStateLabel(nextMove);
 	}
 
-	
-	
-	
 	void SimTick() {
 		SimPhysicsStep();
 		SimStateStep();
 		FlushWhiffEffect();
 	}
 
-	
-	
-	
-	
-	
 	void SimPhysicsStep() {
 		
 		
@@ -114,18 +106,13 @@ class BaseFighter : Actor abstract {
 
 		bool wasAirborne = Pos.Z != FloorZ;
 		frozenThisFrame = freezetics > 0;
-
-		
 		
 		State heldState = curstate;
 		int heldTics = tics;
 		tics = -1;
 		Super.Tick();
 		if (curstate == heldState) tics = heldTics;
-
-		
-		
-		
+	
 		landedThisFrame = wasAirborne && Pos.Z == FloorZ;
 
 		PhysicsTick();
@@ -147,7 +134,6 @@ class BaseFighter : Actor abstract {
 	}
 
 	
-	
 	void AdvanceState() {
 		if (tics == -1) return;
 		if (--tics <= 0) SetState(curstate.NextState);
@@ -160,4 +146,5 @@ class BaseFighter : Actor abstract {
 #include "zscript/fighter_base/basefighter_moves.zs"
 #include "zscript/fighter_base/basefighter_movelist.zs"
 #include "zscript/fighter_base/basefighter_combo.zs"
-#include "zscript/fighter_base/fighter_snapshot.zs"
+#include "zscript/fighter_base/basefighter_snapshot.zs"
+#include "zscript/fighter_base/basefighter_projectile.zs"

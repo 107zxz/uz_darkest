@@ -16,18 +16,12 @@ const BT_MOVECANCEL = BT_USER1;
 
 const FIGHTER_INPUT_HISTORY = 27;
 
-
-
-
 extend class BaseFighter {
     int bt_left;
     int bt_right;
     
     int inputQueue[FIGHTER_INPUT_HISTORY];
 
-    
-    
-    
     int currentInput;
 
 	void SetFrameInput(int buttons) {

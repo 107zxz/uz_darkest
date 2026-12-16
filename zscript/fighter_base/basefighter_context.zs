@@ -1,12 +1,6 @@
 extend class BaseFighter {
 	BaseFighter otherP;
 	int pIdx;
-
-	
-	
-	
-	
-	
 	
 	static void PairFighters(out BaseFighter f0, out BaseFighter f1) {
 		FighterStart s0 = null;
@@ -29,14 +23,7 @@ extend class BaseFighter {
 		BaseFighter f;
 		while (f = BaseFighter(bFit.Next()))
 			f.otherP = f.pIdx == 0 ? f1 : f0;
-
-		
-		
 	}
-
-	
-
-	
 	
 	static class<BaseFighter> FighterClassFor(int choice) {
 		switch (choice) {
@@ -51,11 +38,6 @@ extend class BaseFighter {
 		CVar v = CVar.FindCVar(cvarName);
 		return FighterClassFor(v ? v.GetInt() : 0);
 	}
-
-	
-	
-	
-	
 	
 	static BaseFighter ApplyCharacterSelect(FighterStart placed, Name cvarName) {
 		if (!placed) return null;
