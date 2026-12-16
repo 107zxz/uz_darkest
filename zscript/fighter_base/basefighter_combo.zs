@@ -19,7 +19,7 @@ class ComboSequence {
 		int tempChain = chain;
 		for (int i=0; i<usedMoves.Size(); i++) {
 			if (usedMoves[i] == move) {
-				// Move already used! Bump if I can
+				
 				tempChain += 1;
 				if (tempChain >= MAX_CHAINS) return false;
 				
@@ -33,7 +33,7 @@ class ComboSequence {
 	void AddMoveToCombo(Name move, float scaleProration) {
 		for (int i=0; i<usedMoves.Size(); i++) {
 			if (usedMoves[i] == move) {
-				// Move already used! Bump if I can
+				
 				chain += 1;
 				
 				usedMoves.Clear();

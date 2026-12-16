@@ -33,9 +33,9 @@ class Eye3 : Actor {
   States {
   SPAWN:
 	EYEB D -1;
-//     EYEB D 4 {
-// 		bBRIGHT = !bBRIGHT;
-// 	}
+
+
+
     Loop;
   }
 }

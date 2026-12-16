@@ -8,7 +8,7 @@ void SetupMaterial(inout Material material)
 	
 	if (final.a < 0.5) final += glow;
 	
-// 	if (final.y > 0.20) final.a = 0;
+
 
 	material.Base = final;
 }

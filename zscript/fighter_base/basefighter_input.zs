@@ -5,7 +5,7 @@ const BT_SPECIAL = BT_RELOAD;
 const BT_UP = BT_FORWARD;
 const BT_DOWN = BT_BACK;
 
-// Local Multiplayer
+
 const BT_P2_LIGHT = BT_ZOOM;
 const BT_P2_MEDIUM = BT_USER2;
 const BT_P2_HEAVY = BT_USER3;
@@ -13,11 +13,11 @@ const BT_P2_SPECIAL = BT_USER4;
 
 const BT_MOVECANCEL = BT_USER1;
 
-// Input history length. Only this many entries are ever read.
+
 const FIGHTER_INPUT_HISTORY = 27;
 
 
-// TODO: Clear all BUTTONS from the input queue when a move starts
+
 
 extend class BaseFighter {
     int bt_left;
@@ -25,9 +25,9 @@ extend class BaseFighter {
     
     int inputQueue[FIGHTER_INPUT_HISTORY];
 
-    // This frame's buttons. Written by the match simulation (RollbackSession)
-    // before either fighter ticks, so each fighter reads the other's input for
-    // the same frame no matter which one ticks first.
+    
+    
+    
     int currentInput;
 
 	void SetFrameInput(int buttons) {
@@ -49,7 +49,7 @@ extend class BaseFighter {
 		return currentInput & btn;
 	}
 
-	// Player 2's buttons when both fighters share player 0's controls.
+	
 	static int MapLocalCoopInput(int p1Buttons) {
 		int buttons = 0;
 		if (p1Buttons & BT_P2_LIGHT) buttons |= BT_LIGHT;
@@ -64,38 +64,38 @@ extend class BaseFighter {
 	}
 	
 	void HandleInput() {
-        // Add to input queue
+        
         for (int i = FIGHTER_INPUT_HISTORY-1; i > 0; i--) {
             inputQueue[i] = inputQueue[i-1];
         }
         inputQueue[0] = currentInput;
     }
 
-	// Character code of repr[i], or 0 past the end. Matching works on these
-	// bytes rather than one-character substrings: this runs thousands of times
-	// per frame during a rollback replay, and strings allocate.
+	
+	
+	
 	static int InputCodeAt(String repr, int i) {
 		if (i >= int(repr.Length())) return 0;
 		int code = repr.ByteAt(i);
-		if (code >= 0x61 && code <= 0x7A) code -= 0x20; // a-z -> A-Z
+		if (code >= 0x61 && code <= 0x7A) code -= 0x20; 
 		return code;
 	}
 
 	bool InputHasCode(int code, int input) {
 		switch (code) {
-		case 0x31: return (input & BT_DOWN) && (input & bt_left);                                // 1
-		case 0x32: return input & BT_DOWN;                                                       // 2
-		case 0x33: return (input & BT_DOWN) && (input & bt_right);                               // 3
-		case 0x34: return (input & bt_left) && !(input & BT_UP) && !(input & BT_DOWN);           // 4
-		case 0x35: return !(input & BT_DOWN) && !(input & BT_UP) && !(input & bt_left) && !(input & bt_right); // 5
-		case 0x36: return (input & bt_right) && !(input & BT_UP) && !(input & BT_DOWN);          // 6
-		case 0x37: return (input & BT_UP) && (input & bt_left);                                  // 7
-		case 0x38: return input & BT_UP;                                                         // 8
-		case 0x39: return (input & BT_UP) && (input & bt_right);                                 // 9
-		case 0x4C: return input & BT_LIGHT;                                                      // L
-		case 0x4D: return input & BT_MEDIUM;                                                     // M
-		case 0x48: return input & BT_HEAVY;                                                      // H
-		case 0x53: return input & BT_SPECIAL;                                                    // S
+		case 0x31: return (input & BT_DOWN) && (input & bt_left);                                
+		case 0x32: return input & BT_DOWN;                                                       
+		case 0x33: return (input & BT_DOWN) && (input & bt_right);                               
+		case 0x34: return (input & bt_left) && !(input & BT_UP) && !(input & BT_DOWN);           
+		case 0x35: return !(input & BT_DOWN) && !(input & BT_UP) && !(input & bt_left) && !(input & bt_right); 
+		case 0x36: return (input & bt_right) && !(input & BT_UP) && !(input & BT_DOWN);          
+		case 0x37: return (input & BT_UP) && (input & bt_left);                                  
+		case 0x38: return input & BT_UP;                                                         
+		case 0x39: return (input & BT_UP) && (input & bt_right);                                 
+		case 0x4C: return input & BT_LIGHT;                                                      
+		case 0x4D: return input & BT_MEDIUM;                                                     
+		case 0x48: return input & BT_HEAVY;                                                      
+		case 0x53: return input & BT_SPECIAL;                                                    
 		}
 		return false;
 	}
@@ -144,7 +144,7 @@ extend class BaseFighter {
 				for (int i = 2;i<FIGHTER_INPUT_HISTORY;i++)
 					inputQueue[i] = 0;
 				
-				// Since we've cancelled, no need to keep the window open
+				
 				canceltics = 0;
                 return true;
             }

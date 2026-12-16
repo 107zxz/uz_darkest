@@ -1,10 +1,10 @@
-// Everything a fighter's simulation can change, saved before a speculative
-// frame so RollbackSession can rewind to it. Snapshots are allocated once when
-// the session starts and reused: anything play-scoped created while the engine
-// is predicting is destroyed on the next world tic.
+
+
+
+
 //
-// A character that adds its own gameplay fields must save them through
-// SaveRollbackState / LoadRollbackState, or rollbacks will desync it.
+
+
 class FighterSnapshot play {
 	const USER_SLOTS = 8;
 
@@ -19,7 +19,9 @@ class FighterSnapshot play {
 	double height;
 	bool xFlip;
 	bool shootable;
-	bool noGravity;   // throws float their victim
+	bool noGravity;   
+	
+	int superMeter;
 
 	int cancelTics;
 	bool inAir;
@@ -36,7 +38,7 @@ class FighterSnapshot play {
 	bool hasCombo;
 	ComboSequence combo;
 
-	// Free slots for character-specific state.
+	
 	int userInts[USER_SLOTS];
 	double userDoubles[USER_SLOTS];
 
@@ -53,6 +55,8 @@ class FighterSnapshot play {
 		xFlip = f.bXFLIP;
 		shootable = f.bSHOOTABLE;
 		noGravity = f.bNOGRAVITY;
+		
+		superMeter = f.superMeter;
 
 		cancelTics = f.cancelTics;
 		inAir = f.inAir;
@@ -88,6 +92,8 @@ class FighterSnapshot play {
 		f.bXFLIP = xFlip;
 		f.bSHOOTABLE = shootable;
 		f.bNOGRAVITY = noGravity;
+		
+		f.superMeter = superMeter;
 
 		f.cancelTics = cancelTics;
 		f.inAir = inAir;
@@ -104,7 +110,7 @@ class FighterSnapshot play {
 		if (!hasCombo) {
 			f.combo = null;
 		} else {
-			// ComboSequence is data-scoped, so creating one mid-prediction is safe.
+			
 			if (f.combo == null) f.combo = New('ComboSequence');
 			CopyCombo(combo, f.combo);
 		}
@@ -121,15 +127,15 @@ class FighterSnapshot play {
 }
 
 extend class BaseFighter {
-	// Override to save character-specific gameplay fields into the snapshot's
-	// userInts / userDoubles slots.
+	
+	
 	virtual void SaveRollbackState(FighterSnapshot s) {}
 	virtual void LoadRollbackState(FighterSnapshot s) {}
 }
 
 extend class FighterSnapshot {
-	// Name of the first field where the fighter differs from this snapshot,
-	// or "" if it matches exactly. Used by the rollback sync test.
+	
+	
 	String Mismatch(BaseFighter f) {
 		if (f.Pos != position) return "position";
 		if (f.Vel != velocity) return "velocity";
@@ -140,6 +146,7 @@ extend class FighterSnapshot {
 		if (f.Angle != angle) return "angle";
 		if (f.Radius != radius || f.Height != height) return "size";
 		if (f.bXFLIP != xFlip || f.bSHOOTABLE != shootable || f.bNOGRAVITY != noGravity) return "flags";
+		if (f.superMeter != superMeter) return "superMeter";
 		if (f.cancelTics != cancelTics) return "cancelTics";
 		if (f.inAir != inAir) return "inAir";
 		for (int i = 0; i < FIGHTER_INPUT_HISTORY; i++)

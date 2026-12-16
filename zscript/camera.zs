@@ -11,8 +11,8 @@ class Ancestor : PlayerPawn {
     }
     
         
-    // The fighters by player (pIdx), from BaseFighter.PairFighters. With only
-    // one fighter on the map, both slots show it.
+    
+    
     void Setup(BaseFighter f0, BaseFighter f1) {
         allFighters[0] = f0 ? f0 : f1;
         allFighters[1] = f1 ? f1 : f0;
@@ -26,14 +26,14 @@ class Ancestor : PlayerPawn {
             float avgX = (allFighters[0].Pos.X + allFighters[1].Pos.X) / 2;
             float avgZ = (allFighters[0].Pos.Z + allFighters[1].Pos.Z) / 2;
 			
-			// Clamp X between bounds
+			
 			avgX = Min(avgX, 80);
 			avgX = Max(avgX, -80);
         
-            // Move only the rendered viewpoint. The PlayerPawn's world position
-            // participates in UZDoom's consistency checksum and must remain fixed.
-            // Hit shake comes from the rollback session so it rewinds with the
-            // hit. (Engine quakes spawned during speculation would be deleted.)
+            
+            
+            
+            
             vector2 shake = (0, 0);
             let session = AncestorReminderer.GetSession();
             if (session) shake = session.ShakeOffset();
@@ -44,16 +44,16 @@ class Ancestor : PlayerPawn {
 }
 
 class AncestorReminderer : StaticEventHandler {
-	// Not saved (static handler); recreated on every level load.
+	
 	RollbackSession session;
 
 	override void WorldLoaded (WorldEvent e) {
-		// UZDoom's base tick is 35 Hz. A 0.583333 scale advances 60 game tics
-		// per real second while keeping the engine's wall-clock pacing correct.
+		
+		
 		CVar.FindCVar('i_timescale').SetFloat(1.5833333333);
 
-		// The one place the fighters are found and paired. Everything else
-		// (camera, status bar, rollback session) takes them from here.
+		
+		
 		BaseFighter f0, f1;
 		BaseFighter.PairFighters(f0, f1);
 		((Ancestor)(players[consoleplayer].mo)).Setup(f0, f1);
@@ -69,7 +69,7 @@ class AncestorReminderer : StaticEventHandler {
 		if (session) session.WorldTick();
 	}
 
-	// Modified-UZDoom hook; see RollbackSession.
+	
 	override void RollbackUpdate(int latestLocalTic, int latestConfirmedTic) {
 		if (session) session.NetUpdate();
 	}

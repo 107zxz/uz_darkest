@@ -1,9 +1,9 @@
-// https://www.shadertoy.com/view/4sSSzz
 
-// Set this to 0 to disable the chromatic abberation - Nash
+
+
 #define DO_CHROMO 1
 
-// Fisheye effect strength - higher number means more intense effect
+
 #define FISHEYE_EFFECT_STRENGTH 0.025
 
 void main(void)

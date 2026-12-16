@@ -12,7 +12,7 @@ class BlankBar : BaseStatusBar {
 	
 	int p1rounds;
 	int p2rounds;
-	int matchWinner;   // pIdx, or -1 (see MatchState.Winner)
+	int matchWinner;   
 
 	override void Init() {
 		Super.Init();
@@ -29,7 +29,7 @@ class BlankBar : BaseStatusBar {
 	}
 
 	void DrawChain(BaseFighter p, bool rightSide) {
-		// Everything mirrors across the screen for the right-hand player.
+		
 		int side = rightSide ? -1 : 1;
 		string chainTex = rightSide ? "textures/CHAIN2.ase" : "textures/CHAIN.ase";
 		string chainBreakTex = rightSide ? "textures/CHAINBROKEN2.ase" : "textures/CHAINBROKEN.ase";
@@ -40,7 +40,7 @@ class BlankBar : BaseStatusBar {
 		int comboChain = p.combo != null ? p.combo.chain : 1;
 
 		if (comboLength > 1) {
-			// One link per chain still available.
+			
 			if (comboChain < 1) DrawImage(chainTex, ((-96-64) * side, 0), chainFlags, 0.4);
 			if (comboChain < 2) DrawImage(chainTex, (-96 * side, 0), chainFlags, 0.4);
 			if (comboChain < 3) DrawImage(chainTex, (-32 * side, 0), chainFlags, 0.4);
@@ -48,7 +48,7 @@ class BlankBar : BaseStatusBar {
 			DrawImage(chainBreakTex, (-32 * side, 40), chainFlags, fade);
 		}
 
-		// The text isn't mirrored exactly (positions and colour differ).
+		
 		int chainX = rightSide ? 720 : 64;
 		int hitsX = rightSide ? 708 : 72;
 		int hitsColor = rightSide ? Font.CR_LIGHTBLUE : Font.CR_BRICK;
@@ -56,9 +56,9 @@ class BlankBar : BaseStatusBar {
 		DrawString(trainingFont, String.Format("Hits: %d", comboLength), (hitsX, 134), 9, hitsColor, fade, -1, 4, (3,3));
 	}
 	
-	// Rounds are decided by the rollback session (see MatchState), so every
-	// peer agrees on them. This only mirrors that state into the fields the
-	// drawing code below uses.
+	
+	
+	
 	void UpdateScreenFX(BaseFighter p1, BaseFighter p2) {
 		let session = AncestorReminderer.GetSession();
 		if (!session) {
@@ -96,7 +96,7 @@ class BlankBar : BaseStatusBar {
 			else if (matchWinner == p2.pIdx) winner = p2;
 
 			Fill(color(96,0,0,64),0,0,1200,800);
-			// A drawn match has no winner to show: just the rematch prompt.
+			
 			if (winner) DrawImage(winner.WinSplash,(0,0),DI_SCREEN_CENTER_BOTTOM);
 			Fill(color(255,0,0,0),0,400,1200,800);
 
@@ -146,18 +146,18 @@ class BlankBar : BaseStatusBar {
 
 		BeginHUD(1.0, true, 800, 600);
 		
-		// 		// Chain info
+		
 		DrawChain(p1, false);
 		DrawChain(p2, true);
 		
-		// Character faces
+		
 		DrawImage(p1.Portrait, (0,0), DI_SCREEN_LEFT_TOP|DI_ITEM_LEFT_TOP, 1, (-1,-1), (1.0,1.0));
 		DrawImage(p2.Portrait, (0,0), DI_SCREEN_RIGHT_TOP|DI_ITEM_RIGHT_TOP|DI_MIRROR, 1, (-1,-1), (1.0,1.0));
 		
 		DrawImage("textures/uibarsback.ase", (0, 60), DI_SCREEN_CENTER_TOP|DI_ITEM_LEFT_TOP, 1.0);
 		DrawImage("textures/uibarsback.ase", (0, 60), DI_SCREEN_CENTER_TOP|DI_ITEM_RIGHT_TOP|DI_MIRROR, 1.0);
-// 		DrawImage("textures/uibarsfront.ase", (enemyhealth*2-300, 62), DI_SCREEN_CENTER_TOP|DI_ITEM_LEFT_TOP, 1.0);
-// 		DrawImage("textures/uibarsfront.ase", (0, 62), DI_SCREEN_CENTER_TOP|DI_ITEM_RIGHT_TOP|DI_MIRROR, 1.0);
+
+
 
 
 		float HPSCALE = 366.0/150.0;
@@ -166,26 +166,25 @@ class BlankBar : BaseStatusBar {
 		Fill(color(255,255,128,0),-p1Health * HPSCALE,72,p1Health * HPSCALE,14,DI_SCREEN_CENTER_TOP|DI_ITEM_LEFT_TOP);
 		Fill(color(255,255,128,0),0,72,enemyhealth * HPSCALE,14,DI_SCREEN_CENTER_TOP|DI_ITEM_LEFT_TOP);
 		
-		// Supermeter
-// 		DrawImage("textures/MeterSplash.resprite", (10,-20), DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM|DI_MIRROR, 0.5,(-1,-1),(1,0.5));
-// 		DrawImage("textures/MeterSplash.resprite", (-10,-20), DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM, 0.5,(-1,-1),(1,0.5));
+		
+
+
 		
 		DrawImage("textures/uibarsback.ase", (10, 0), DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM, 1.0, (-1,-1),(0.75,0.75));
 		DrawImage("textures/uibarsback.ase", (-10, 0), DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM|DI_MIRROR, 1.0, (-1,-1),(0.75,0.75));
 
-		float p1meter = 80;
-		Fill(color(255,167, 229, 216),12,-38,275*0.9-2,16,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
-		Fill(color(255,91, 156, 228),12,-26,275*0.9-2,4,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
+		Fill(color(255,167, 229, 216),12,-38,275*(p1.superMeter)-2,16,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
+		Fill(color(255,91, 156, 228),12,-26,275*(p1.superMeter)-2,4,DI_SCREEN_LEFT_BOTTOM|DI_ITEM_LEFT_BOTTOM);
 		
-		Fill(color(255,167, 229, 216),-12,-38,-275*0.9+2,16,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
-		Fill(color(255,91, 156, 228),-12,-26,-275*0.9+2,4,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
+		Fill(color(255,167, 229, 216),-12,-38,-275*(p2.superMeter)+2,16,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
+		Fill(color(255,91, 156, 228),-12,-26,-275*(p2.superMeter)+2,4,DI_SCREEN_RIGHT_BOTTOM|DI_ITEM_RIGHT_BOTTOM);
 
 		DrawString(trainingFont, "99", (275,-37), DI_SCREEN_CENTER_TOP|DI_ITEM_TOP, Font.CR_CYAN,1,-1,4);
 		
 		DrawImage("textures/uieclipse.ase", (0, 20), DI_SCREEN_CENTER_TOP|DI_ITEM_TOP, 1.0);
 		DrawString(trainingFont, "99", (-26,67), DI_SCREEN_CENTER_TOP|DI_ITEM_TOP, Font.CR_ORANGE,1,-1,4,(3,3));
 		
-		// Round wins
+		
 		if (p2rounds > 0)
 			DrawImage("textures/roundicon.ase", (35, 130), DI_SCREEN_CENTER_TOP|DI_ITEM_TOP, 1.0);
 		if (p1rounds > 0)
@@ -197,10 +196,10 @@ class BlankBar : BaseStatusBar {
 
 
 		
-		// Round start/end
+		
 		DrawScreenFX(p1, p2);
 		
-		// VERSION
+		
 		DrawString(trainingFont, "'SUNLESS STRIKE' ALPHA PLAYTEST 8",(350,5));
 
 		DrawRollbackStats();

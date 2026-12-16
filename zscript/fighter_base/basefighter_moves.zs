@@ -1,6 +1,6 @@
 const FRAME_DELTA = 0.5833333333;
 
-// These are damage values, not tic durations; keep gameplay damage unchanged.
+
 const HITSTUN_LIGHT = 3;
 const HITSTUN_MEDIUM = 5;
 const HITSTUN_HEAVY = 6;
@@ -23,14 +23,14 @@ extend class BaseFighter {
 	ComboSequence combo;
 	bool inAir;
 	
-// 	int airJumps;
+
 
 	void MovesTick() {
 	
-		// DEBUG: Heal outside of combos
+		
 		if (!otherP.combo && TrainingRegen())
 			GiveBody(3);
-		// Death
+		
 		else if (Health < MatchState.KO_HEALTH) {
 			CancelIfDifferent('FALL');
 			return;
@@ -40,8 +40,8 @@ extend class BaseFighter {
 			return;
 		}
 	
-		// This one's important, if we land in an air move early cancel it.
-		// Also if you're getting hit and land end the combo
+		
+		
 		if (landedThisFrame && inAir) {
 			SetStateLabel("LAND");
 			inAir = !IsGrounded();
@@ -57,7 +57,7 @@ extend class BaseFighter {
 		if (InSequence("RUN")) HandleRun();
 		if (InSequence("BACKDASH")) HandleBackdash();
 			
-		// Cancels
+		
 		if (cancelTics > 0) {
 			cancelTics -= 1;
 			
@@ -74,7 +74,7 @@ extend class BaseFighter {
 	
 	void IAmHit(BaseFighter inflictor, int dmg, Vector2 knockback, bool blocked, Name moveName, int flags) {
 		if (blocked) {
-			// if (!(flags & MOVE_NOSCREENFREEZE))
+			
 			freezetics = To60Hz(dmg / 2);
 			Vel = (knockback.X * FRAME_DELTA * -Facing(),0,0);
 			inflictor.Vel += (knockback.X * FRAME_DELTA * Facing(),0,0);
@@ -85,10 +85,17 @@ extend class BaseFighter {
 				SetStateLabel('BLOCK');
 
 			ScreenShake(dmg/4, To60Hz(dmg / 3));
+			
+			superMeter += dmg * 0.0025;
+			superMeter = min(superMeter, 1.0);
+			
 			return;
 		}
 		
-		// Combo stuff
+		superMeter += dmg * 0.006;
+		superMeter = min(superMeter, 1.0);
+		
+		
 		if (inflictor.combo == null) {
 			inflictor.combo = ComboSequence.Init(dmg/7.0*0.1+0.9);
 		}
@@ -99,7 +106,7 @@ extend class BaseFighter {
 			freezetics = To60Hz(dmg);
 		Vel = (knockback.X * FRAME_DELTA * -Facing(),0,knockback.Y * FRAME_DELTA);
 		
-		// Juggle bonus
+		
 		if (inAir)
 			Vel += (0, 0, FRAME_DELTA);
 		
@@ -112,12 +119,12 @@ extend class BaseFighter {
 		ScreenShake(dmg/3, To60Hz(dmg / 2));
 	}
 
-	// Health and knockback from a hit, applied directly instead of through
-	// DamageMobj. DamageMobj rolls the engine RNG for pain chance and fires
-	// engine side effects, neither of which a rollback can rewind. The result
-	// matches what DamageMobj did for a fighter: BUDDHA keeps health at 1 or
-	// more, and ApplyKickback pushes the victim away from the attacker. (The
-	// pain state it entered is replaced by PAIN/WALLBOUNCE straight after.)
+	
+	
+	
+	
+	
+	
 	void TakeHitDamage(BaseFighter inflictor, int damage) {
 		if (damage <= 0) return;
 		Health = max(1, Health - damage);
@@ -127,17 +134,17 @@ extend class BaseFighter {
 		double thrust = clamp((damage * 0.125 * kickback) / Mass, 0., 32.);
 		if (thrust < 0.01) return;
 
-		// The engine pushes along the attacker-to-victim angle. Fighters share
-		// one line, so that is just a sign. (If they overlap exactly it picks a
-		// random angle; use the attacker's facing so the result is deterministic.)
+		
+		
+		
 		double dir = inflictor.Facing();
 		if (Pos.X > inflictor.Pos.X) dir = 1;
 		else if (Pos.X < inflictor.Pos.X) dir = -1;
 		Vel.X += thrust * dir;
 	}
 
-	// Cosmetic shake. With a session it is part of the rewindable simulation;
-	// otherwise this is the plain engine quake it replaced.
+	
+	
 	void ScreenShake(int intensity, int duration) {
 		if (intensity <= 0 || duration <= 0) return;
 		if (session) session.TriggerShake(intensity, duration);
@@ -145,14 +152,14 @@ extend class BaseFighter {
 	}
 	
 	bool HitLine(double length, Vector2 offset, int dmg, Name pufftype, Vector2 knockback, Name moveName, int flags = 0, Vector2 selfKnockback = (0,0)) {
-		// Whiff if we're outta usages
+		
 		if (combo && !combo.CanDoMove(moveName))
 			return false;
 		
 		bool blocked;
 		blocked = otherP.ButtonPressed(otherP.bt_left);
 		
-		// High/Low
+		
 		if (flags & MOVE_BLOCKLOW && !otherP.ButtonPressed(BT_BACK))
 			blocked = false;
 		if (flags & MOVE_BLOCKHIGH && otherP.ButtonPressed(BT_BACK))
@@ -172,17 +179,17 @@ extend class BaseFighter {
 		
 		if (blocked) pufftype = 'BlockPuff';
 
-		// LineTrace is the side-effect-free form of the old zero-damage
-		// LineAttack: it spawns nothing and never touches the RNG, so a frame
-		// can be re-run safely. LineAttack started its trace at
-		// Height/2 + 8 above the feet; LineTrace starts at the feet.
+		
+		
+		
+		
 		FLineTraceData t;
 		LineTrace(Angle, length, 0, 0, Height * 0.5 + 8 + offset.y, offset.x, 0, t);
 		BaseFighter hitVictim = BaseFighter(t.HitActor);
 
 		if (t.HitType != FLineTraceData.TRACE_HitNone && t.HitType != FLineTraceData.TRACE_HasHitSky) {
-			// Where LineAttack placed its puff: backed off the hit point by 10
-			// for an actor, 4 for a wall or plane.
+			
+			
 			vector3 effectPos = t.HitLocation - t.HitDir * (hitVictim ? 10 : 4);
 			if (hitVictim) {
 				SpawnHitEffect(pufftype, effectPos, hitVictim);
@@ -206,16 +213,24 @@ extend class BaseFighter {
 			
 			if (!(flags & MOVE_NOCANCEL))
 				cancelTics = To60Hz(dmg + 8);
+				
+			
+			if (blocked)
+				superMeter += dmg * 0.0025;
+			else
+				superMeter += dmg * 0.005;
+			
+			superMeter = min(superMeter, 1.0);
 		}
 		
 		return hitVictim != null;
 	}
 
-	// Moves probe with several HitLines in a row (HitLine(a) || HitLine(b)).
-	// A probe that only hits a wall or plane would spark on every probe, and
-	// next to the spark on the opponent if a later probe connects. Keep the
-	// first such spark of the frame and only show it if nothing was hit.
-	// Cosmetic and flushed within the frame, so snapshots never need it.
+	
+	
+	
+	
+	
 	bool whiffPending;
 	Name whiffEffectType;
 	vector3 whiffEffectPos;
@@ -228,7 +243,7 @@ extend class BaseFighter {
 		whiffEffectPos = effectPos;
 	}
 
-	// Called once per frame after both fighters' state steps.
+	
 	void FlushWhiffEffect() {
 		if (whiffPending && !victimEffectThisFrame)
 			SpawnHitEffect(whiffEffectType, whiffEffectPos, null);
@@ -265,7 +280,7 @@ extend class BaseFighter {
 	
 	virtual void HandleIdle() {
 	
-		// End combo
+		
 		if (otherP.combo)
 			otherP.combo = null;
 	
@@ -353,9 +368,9 @@ extend class BaseFighter {
 	}
 	
 
-	// ---- Helpers -----------------------------------------------------------
+	
 
-	// +1 facing right (Angle 0), -1 facing left (Angle 180).
+	
 	double Facing() {
 		return 1 - Angle / 90;
 	}
@@ -368,7 +383,7 @@ extend class BaseFighter {
 		return InStateSequence(curstate, ResolveState(label));
 	}
 
-	// States in which this fighter can block an incoming hit.
+	
 	bool CanBlockNow() {
 		return InSequence("IDLE") || InSequence("BLOCK") || InSequence("CROUCHBLOCK") ||
 			InSequence("WALK") || InSequence("CROUCH") || InSequence("JUMP");
@@ -378,7 +393,7 @@ extend class BaseFighter {
 		return InSequence("BLOCK") || InSequence("CROUCHBLOCK");
 	}
 
-	// Durations were tuned in 35 Hz tics; the game runs at 60.
+	
 	static int To60Hz(int tics35) {
 		return (tics35 * 60 + 17) / 35;
 	}
@@ -389,14 +404,14 @@ extend class BaseFighter {
 		SetStateLabel("JUMP");
 	}
 
-	// Neutral or diagonal jump from the held direction.
+	
 	void JumpFromInput() {
 		if (ButtonPressed(BT_MOVELEFT)) Vel.X = -2 * FRAME_DELTA;
 		if (ButtonPressed(BT_MOVERIGHT)) Vel.X = 2 * FRAME_DELTA;
 		StartJump();
 	}
 
-	// Training options. Server cvars, so the same on every peer.
+	
 	transient CVar trainingBlockVar;
 	transient CVar trainingRegenVar;
 

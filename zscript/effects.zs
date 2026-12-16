@@ -1,11 +1,11 @@
-// Hit sparks. Client-side: purely visual, never part of the synchronized
-// world, and unaffected by the engine's own prediction cleanup. That lets the
-// rollback session spawn them from speculative frames and remove or keep
-// them when it replays.
+
+
+
+
 class FighterHitEffect : Actor abstract {
-	int bornFrame;       // simulation frame that spawned this
-	int ownerIdx;        // pIdx of the fighter whose hit spawned it
-	bool pendingReplay;  // rewound; removed unless the replay spawns it again
+	int bornFrame;       
+	int ownerIdx;        
+	bool pendingReplay;  
 
 	Default {
 		+CLIENTSIDE;

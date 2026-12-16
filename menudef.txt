@@ -1,4 +1,4 @@
-// Values must match BaseFighter.FighterClassFor.
+
 OptionValue "FighterOptions"
 {
 	0, "Abbey"
