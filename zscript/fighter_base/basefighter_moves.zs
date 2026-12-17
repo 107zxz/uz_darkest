@@ -86,8 +86,6 @@ extend class BaseFighter {
 			return;
 		}
 		
-		superMeter += dmg * 0.006;
-		superMeter = min(superMeter, 1.0);
 		
 		if (inflictor.combo == null) {
 			inflictor.combo = ComboSequence.Init(dmg/7.0*0.1+0.9);
@@ -114,7 +112,11 @@ extend class BaseFighter {
 
 	void TakeHitDamage(BaseFighter inflictor, int damage) {
 		if (damage <= 0) return;
+
 		Health = max(1, Health - damage);
+
+		superMeter += damage * 0.004;
+		superMeter = min(superMeter, 1.0);
 
 		int kickback = int(gameinfo.defKickback * G_SkillPropertyFloat(SKILLP_KickbackFactor));
 		if (kickback <= 0 || Mass <= 0) return;
@@ -198,7 +200,6 @@ extend class BaseFighter {
 			if (!(flags & MOVE_NOCANCEL))
 				cancelTics = To60Hz(dmg + 8);
 				
-			
 			if (blocked)
 				superMeter += dmg * 0.0025;
 			else
@@ -210,11 +211,6 @@ extend class BaseFighter {
 		return hitVictim != null;
 	}
 
-	
-	
-	
-	
-	
 	bool whiffPending;
 	Name whiffEffectType;
 	vector3 whiffEffectPos;
@@ -263,7 +259,7 @@ extend class BaseFighter {
 	}
 
 
-	void SpawnProjectile(Name projectileType, Vector3 position) {
+	void SpawnNetworkedProjectile(Name projectileType, Vector3 position) {
 		class<Actor> projectileClass = projectileType;
 
 		BaseProjectile newProjectile = BaseProjectile(Spawn(projectileClass, position));
@@ -272,8 +268,6 @@ extend class BaseFighter {
 
 	
 	virtual void HandleIdle() {
-	
-		
 		if (otherP.combo)
 			otherP.combo = null;
 	

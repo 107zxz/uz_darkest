@@ -1,36 +1,3 @@
-
-//
-
-
-
-//
-
-
-
-
-
-
-
-//
-
-
-
-
-//
-
-
-
-
-
-
-//
-
-
-
-//
-
-
-
 class RollbackSession play {
 	const SNAPSHOT_FRAMES = 32;   
 	const SNAPSHOT_SLOTS = 64;    
@@ -101,8 +68,6 @@ class RollbackSession play {
 	
 	static RollbackSession Create(BaseFighter fighter0, BaseFighter fighter1) {
 		if (!fighter0 || !fighter1) return null;
-
-		
 		
 		RollbackSession s = New('RollbackSession');
 		s.fighters[0] = fighter0;
@@ -119,10 +84,6 @@ class RollbackSession play {
 		CVar delayVar = CVar.FindCVar('sv_inputdelay');
 		s.inputDelay = delayVar ? clamp(delayVar.GetInt(), 0, MAX_INPUT_DELAY) : 0;
 
-		
-		
-		
-		
 		CVar debugVar = CVar.FindCVar('cl_debugrollback');
 		bool debugRemote = !multiplayer && debugVar && debugVar.GetInt() > 0;
 		s.engineStream[0] = true;

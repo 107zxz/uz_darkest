@@ -27,6 +27,8 @@ class BaseProjectile : Actor abstract {
     ProjectileState projectileState;
 
     void setup() {
+        Tick();
+        projectileState = New('ProjectileState');
         projectileState.capture(self);
     }
 }

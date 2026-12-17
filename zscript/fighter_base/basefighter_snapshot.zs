@@ -14,7 +14,7 @@ class FighterSnapshot play {
 	bool shootable;
 	bool noGravity;   
 	
-	int superMeter;
+	double superMeter;
 
 	int cancelTics;
 	bool inAir;
@@ -172,6 +172,7 @@ extend class FighterSnapshot {
 			for (int m = 0; m < combo.usedMoves.Size(); m++)
 				if (f.combo.usedMoves[m] != combo.usedMoves[m]) return "combo";
 		}
+		if (f.ownedProjectiles.Size() != ownedProjectiles.Size()) return "projectiles";
 		return "";
 	}
 }
