@@ -147,4 +147,3 @@ class BaseFighter : Actor abstract {
 #include "zscript/fighter_base/basefighter_movelist.zs"
 #include "zscript/fighter_base/basefighter_combo.zs"
 #include "zscript/fighter_base/basefighter_snapshot.zs"
-#include "zscript/fighter_base/basefighter_projectile.zs"

@@ -1,7 +1,3 @@
-
-
-
-
 class FighterHitEffect : Actor abstract {
 	int bornFrame;       
 	int ownerIdx;        
