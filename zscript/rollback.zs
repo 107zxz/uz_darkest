@@ -415,6 +415,8 @@ class RollbackSession play {
 
 	void SpawnHitEffect(class<FighterHitEffect> cls, vector3 pos, BaseFighter source, BaseFighter victim) {
 		if (currentFrame < presentedFrame) {
+			
+			
 			for (int i = 0; i < effects.Size(); i++) {
 				FighterHitEffect e = effects[i];
 				if (e && e.pendingReplay && e.bornFrame == currentFrame &&
