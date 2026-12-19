@@ -40,10 +40,6 @@ class RollbackSession play {
 	int syncTestFailures;
 	FighterSnapshot syncCheck[2];
 	MatchState syncMatch;
-
-	
-	
-	
 	
 	Array<int> segFrame;
 	Array<int> segOffset;
@@ -53,8 +49,7 @@ class RollbackSession play {
 	int simFrame;             
 	int confirmedFrame;       
 	int presentedFrame;       
-	int currentFrame;         
-
+	int currentFrame;
 	
 	int rollbackCount;
 	int lastRollbackFrames;
@@ -90,14 +85,6 @@ class RollbackSession play {
 		s.engineStream[1] = playeringame[1] || debugRemote;
 		s.laggedLocalCoop = debugRemote && !playeringame[1];
 		s.logRollbacks = debugVar && debugVar.GetInt() > 0;
-
-		CVar syncVar = CVar.FindCVar('cl_rollbacksynctest');
-		if (!multiplayer && syncVar && syncVar.GetInt() > 0) {
-			s.syncTestFrames = min(syncVar.GetInt(), MAX_SYNC_TEST);
-			s.syncCheck[0] = New('FighterSnapshot');
-			s.syncCheck[1] = New('FighterSnapshot');
-			s.syncMatch = New('MatchState');
-		}
 
 		fighter0.session = s;
 		fighter1.session = s;
@@ -167,9 +154,6 @@ class RollbackSession play {
 
 		int target = requiredFrame;
 		if (speculationEnabled && consoleplayer < 2) {
-			
-			
-			
 			int localFrames = (nextCommand[consoleplayer] + inputDelay) * ticDup - CurrentOffset();
 			int window = min(confirmedFrame, worldFrame + 1) + MAX_SPECULATION;
 			target = max(target, min(localFrames, window));
@@ -183,9 +167,7 @@ class RollbackSession play {
 	int InputTic(int frame) {
 		return (frame + FrameOffset(frame)) / ticDup - inputDelay;
 	}
-
 	
-
 	int FrameOffset(int frame) {
 		for (int i = segFrame.Size() - 1; i > 0; i--)
 			if (frame >= segFrame[i]) return segOffset[i];
@@ -195,16 +177,10 @@ class RollbackSession play {
 	int CurrentOffset() {
 		return segOffset[segOffset.Size() - 1];
 	}
-
-	
-	
 	
 	int RewindLimit() {
 		return min(confirmedFrame, worldFrame + 1) - syncTestFrames;
 	}
-
-	
-	
 	
 	void SkipPausedTics(int gap) {
 		int resumeFrame = worldFrame + 1;
@@ -212,15 +188,10 @@ class RollbackSession play {
 		segFrame.Push(resumeFrame);
 		segOffset.Push(CurrentOffset() + gap);
 		int newTic = InputTic(resumeFrame);
-
-		
-		
 		
 		for (int p = 0; p < 2; p++)
 			if (nextCommand[p] >= oldTic) nextCommand[p] = max(nextCommand[p], newTic);
 
-		
-		
 		if (simFrame > resumeFrame) {
 			RollbackTo(resumeFrame);
 			confirmedFrame = min(confirmedFrame, resumeFrame);
@@ -243,11 +214,8 @@ class RollbackSession play {
 		if (commandTic < firstCommand) return 0;
 		return commandButtons[(commandTic % COMMAND_HISTORY) * 2 + p];
 	}
-
-	
 	
 	void PollCommands() {
-		
 		int limit = InputTic(confirmedFrame) + COMMAND_HISTORY;
 		for (int p = 0; p < 2; p++) {
 			if (!engineStream[p]) continue;
@@ -265,9 +233,6 @@ class RollbackSession play {
 			}
 		}
 	}
-
-	
-	
 	
 	void FillLostCommands(int p, int limit) {
 		int nowTic = players[consoleplayer].GetCommandTic();
@@ -277,8 +242,6 @@ class RollbackSession play {
 		for (int t = max(next, nowTic - COMMAND_HISTORY); t < nowTic && t < limit; t++)
 			StoreCommand(p, t, 0);
 	}
-
-	
 	
 	void StoreCommand(int p, int commandTic, int buttons) {
 		RecordCommand(p, commandTic, buttons);
@@ -292,8 +255,6 @@ class RollbackSession play {
 		nextCommand[p] = commandTic + 1;
 	}
 
-	
-	
 	void VerifyPredictions() {
 		while (confirmedFrame < simFrame) {
 			int frame = confirmedFrame;
@@ -319,8 +280,6 @@ class RollbackSession play {
 		rollbackCount++;
 		simFrame = frame;
 
-		
-		
 		for (int i = 0; i < effects.Size(); i++) {
 			FighterHitEffect e = effects[i];
 			if (e && e.bornFrame >= frame) e.pendingReplay = true;
@@ -346,8 +305,6 @@ class RollbackSession play {
 
 			if (!confirmed && frame - confirmedFrame >= MAX_SPECULATION) break;
 			
-			
-			
 			if (!confirmed || frame > worldFrame || syncTestFrames > 0) {
 				int slot = (frame % SNAPSHOT_FRAMES) * 2;
 				snapshots[slot].Capture(fighters[0]);
@@ -363,10 +320,6 @@ class RollbackSession play {
 		}
 		presentedFrame = max(presentedFrame, simFrame);
 	}
-
-	
-	
-	
 	
 	void RunSyncTest() {
 		if (simFrame != confirmedFrame) return;
@@ -407,15 +360,8 @@ class RollbackSession play {
 		fighters[1].SimPhysicsStep();
 		fighters[0].SimStateStep();
 		fighters[1].SimStateStep();
-		fighters[0].FlushWhiffEffect();
-		fighters[1].FlushWhiffEffect();
 		StepMatch(frame, input0, input1);
 	}
-
-	
-
-	
-	
 	
 	void StepMatch(int frame, int input0, int input1) {
 		bool down0 = fighters[0].Health < MatchState.KO_HEALTH;
@@ -428,8 +374,6 @@ class RollbackSession play {
 
 		case MatchState.PHASE_KO:
 			if (!down0 && !down1) {
-				
-				
 				match.Begin(MatchState.PHASE_FIGHT, frame - MatchState.INTRO_FRAMES);
 			} else if (frame - match.phaseFrame >= MatchState.KO_FRAMES) {
 				if (down1) match.rounds[0]++;
@@ -491,8 +435,6 @@ class RollbackSession play {
 	}
 
 	void PruneEffects() {
-		
-		
 		int rewindLimit = RewindLimit();
 		for (int i = effects.Size() - 1; i >= 0; i--) {
 			FighterHitEffect e = effects[i];

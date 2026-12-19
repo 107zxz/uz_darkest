@@ -164,24 +164,15 @@ extend class BaseFighter {
 		}
 		
 		if (blocked) pufftype = 'BlockPuff';
-
-		
-		
-		
 		
 		FLineTraceData t;
 		LineTrace(Angle, length, 0, 0, Height * 0.5 + 8 + offset.y, offset.x, 0, t);
 		BaseFighter hitVictim = BaseFighter(t.HitActor);
 
-		if (t.HitType != FLineTraceData.TRACE_HitNone && t.HitType != FLineTraceData.TRACE_HasHitSky) {
-			
-			
-			vector3 effectPos = t.HitLocation - t.HitDir * (hitVictim ? 10 : 4);
+		if (t.HitType != FLineTraceData.TRACE_HitNone) {
+			vector3 effectPos = t.HitLocation - t.HitDir * 10;
 			if (hitVictim) {
 				SpawnHitEffect(pufftype, effectPos, hitVictim);
-				victimEffectThisFrame = true;
-			} else {
-				QueueWhiffEffect(pufftype, effectPos);
 			}
 		}
 
@@ -191,7 +182,6 @@ extend class BaseFighter {
 			}
 		
 			hitVictim.IAmHit(self, dmg, knockback, blocked, moveName, flags);
-			
 			
 			if (!(flags & MOVE_NOSCREENFREEZE))
 				freezetics = To60Hz(dmg);
@@ -209,26 +199,6 @@ extend class BaseFighter {
 		}
 		
 		return hitVictim != null;
-	}
-
-	bool whiffPending;
-	Name whiffEffectType;
-	vector3 whiffEffectPos;
-	bool victimEffectThisFrame;
-
-	void QueueWhiffEffect(Name effectType, vector3 effectPos) {
-		if (whiffPending) return;
-		whiffPending = true;
-		whiffEffectType = effectType;
-		whiffEffectPos = effectPos;
-	}
-
-	
-	void FlushWhiffEffect() {
-		if (whiffPending && !victimEffectThisFrame)
-			SpawnHitEffect(whiffEffectType, whiffEffectPos, null);
-		whiffPending = false;
-		victimEffectThisFrame = false;
 	}
 
 	void SpawnHitEffect(Name effectType, vector3 effectPos, BaseFighter victim) {
@@ -256,14 +226,6 @@ extend class BaseFighter {
 		pendingCancelSourceState = curstate;
 		pendingCancelSourceTics = tics;
 		pendingCancelMoveValid = true;
-	}
-
-
-	void SpawnNetworkedProjectile(Name projectileType, Vector3 position) {
-		class<Actor> projectileClass = projectileType;
-
-		BaseProjectile newProjectile = BaseProjectile(Spawn(projectileClass, position));
-		newProjectile.setup();
 	}
 
 	

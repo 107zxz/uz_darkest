@@ -24,8 +24,6 @@ class BaseFighter : Actor abstract {
 	
 	double superMeter;
 	property superMeter: superMeter;
-	
-	Array<BaseProjectile> ownedProjectiles;
 
 	Default {
 	
@@ -96,7 +94,6 @@ class BaseFighter : Actor abstract {
 	void SimTick() {
 		SimPhysicsStep();
 		SimStateStep();
-		FlushWhiffEffect();
 	}
 
 	void SimPhysicsStep() {

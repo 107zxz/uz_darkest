@@ -190,7 +190,7 @@ class Abbey : BaseFighter {
 	
 	236L:
 	EB26 AAB 5;
-	EB26 C 5 SpawnNetworkedProjectile('AbbeyGarlic', Pos);
+	EB26 C 5 SpawnHitEffect('ProjectileTest', Pos, otherP);
 	EB26 DD 5;
 	Goto IDLE;
 	
@@ -267,10 +267,3 @@ class Abbey : BaseFighter {
 	}
 }
 
-class AbbeyGarlic : BaseProjectile {
-	States {
-		SPAWN:
-		GARL ABCD 3;
-		Loop;
-	}
-}

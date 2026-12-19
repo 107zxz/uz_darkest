@@ -31,8 +31,6 @@ class FighterSnapshot play {
 	bool hasCombo;
 	ComboSequence combo;
 
-	Array<BaseProjectile> ownedProjectiles;
-
 	int userInts[USER_SLOTS];
 	double userDoubles[USER_SLOTS];
 
@@ -69,8 +67,6 @@ class FighterSnapshot play {
 			if (combo == null) combo = New('ComboSequence');
 			CopyCombo(f.combo, combo);
 		}
-
-		CopyProjectiles(f.ownedProjectiles, ownedProjectiles);
 
 		f.SaveRollbackState(self);
 	}
@@ -111,8 +107,6 @@ class FighterSnapshot play {
 			CopyCombo(combo, f.combo);
 		}
 
-		CopyProjectiles(ownedProjectiles, f.ownedProjectiles);
-
 		f.LoadRollbackState(self);
 	}
 
@@ -121,21 +115,6 @@ class FighterSnapshot play {
 		to.hits = from.hits;
 		to.proration = from.proration;
 		to.usedMoves.Copy(from.usedMoves);
-	}
-
-    static void CopyProjectileState(ProjectileState from, ProjectileState to) {
-        to.projectileState = from.projectileState;
-        to.position = from.position;
-        to.velocity = from.velocity;
-        to.projectileTics = from.projectileTics;
-        to.freezeTics = from.freezeTics;
-    }
-
-	static void CopyProjectiles(Array<BaseProjectile> from, Array<BaseProjectile> to) {
-		to.clear();
-		for (int i = 0; i < from.Size(); i++) {
-			to.push(from[i]);
-		}
 	}
 }
 
@@ -171,8 +150,7 @@ extend class FighterSnapshot {
 				f.combo.usedMoves.Size() != combo.usedMoves.Size()) return "combo";
 			for (int m = 0; m < combo.usedMoves.Size(); m++)
 				if (f.combo.usedMoves[m] != combo.usedMoves[m]) return "combo";
-		}
-		if (f.ownedProjectiles.Size() != ownedProjectiles.Size()) return "projectiles";
+		}  
 		return "";
 	}
 }
