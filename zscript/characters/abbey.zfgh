@@ -190,7 +190,7 @@ class Abbey : BaseFighter {
 	
 	236L:
 	EB26 AAB 5;
-	EB26 C 5 SpawnNetworkedProjectile('ProjectileTest', Pos);
+	EB26 C 5 SpawnNetworkedProjectile('ProjectileTest', Pos + (0, 0, 32));
 	EB26 DD 5;
 	Goto IDLE;
 	

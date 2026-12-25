@@ -44,6 +44,10 @@ class ProjectileState {
 // In a session the owning fighter steps this actor, not the engine.
 // To remove one from a state action call Expire(), not Destroy(): a rollback may need it back.
 class NetworkedProjectile : Actor abstract {
+	// Furthest X the camera can show: it pans to +-80 and sees about 233 either side on a
+	// 32:9 screen. Fixed, not read from the camera, so every client expires at the same frame.
+	const OFFSCREEN_X = 320;
+
 	BaseFighter source;
 	bool networked;
 	int bornFrame;
@@ -80,9 +84,15 @@ class NetworkedProjectile : Actor abstract {
 			Pos.Z < victim.Pos.Z + victim.Height && Pos.Z + Height > victim.Pos.Z;
 	}
 
+	void AfterStep() {
+		if (bDESTROYED || expired) return;
+		if (TouchingOpponent() && OnContact()) Expire();
+		else if (Abs(Pos.X) > OFFSCREEN_X + Radius * 2) Expire();
+	}
+
 	void SimStep() {
 		StepState();
-		if (!bDESTROYED && !expired && TouchingOpponent() && OnContact()) Expire();
+		AfterStep();
 	}
 
 	void StepState() {
@@ -105,7 +115,7 @@ class NetworkedProjectile : Actor abstract {
 	override void Tick() {
 		if (networked) return;
 		Super.Tick();
-		if (!bDESTROYED && TouchingOpponent() && OnContact()) Expire();
+		AfterStep();
 	}
 }
 
@@ -148,7 +158,7 @@ class ProjectileTest : NetworkedProjectile {
 		SPAWN:
 			TNT1 A 0;
 		Visible:
-			GARL ABCD 3 {SetOrigin(Pos + (bXFLIP ? -1 : 1,0,0),true);}
+			GARL ABCD 3 {SetOrigin(Pos + 3*(bXFLIP ? -1 : 1,0,0),true);}
 			// GARL ABCD 3 {Vel.X = 3;}
 			Loop;
 	}
