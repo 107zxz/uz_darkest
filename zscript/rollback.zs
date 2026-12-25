@@ -372,6 +372,16 @@ class RollbackSession play {
 		fighters[0].SetFrameInput(input0);
 		fighters[1].SetFrameInput(input1);
 		
+		// Super freeze: only inputs advance, so moves can still be buffered
+		if (match.superFreeze > 0) {
+			match.superFreeze--;
+			for (int p = 0; p < 2; p++) {
+				fighters[p].ClearInterpolation();
+				fighters[p].InputTick();
+			}
+			return;
+		}
+		
 		
 		fighters[0].SimPhysicsStep();
 		fighters[1].SimPhysicsStep();

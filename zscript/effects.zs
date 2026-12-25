@@ -85,3 +85,24 @@ class SlashPuff : FighterHitEffect {
 	}
 }
 
+
+// Plays over a fighter during the super freeze
+class SuperPuff : FighterHitEffect {
+	override double HitEffectVerticalOffset() { return -96; }
+
+	Default {
+		Scale 0.37;
+		+NOGRAVITY;
+		+BRIGHT;
+		+NOINTERACTION;
+		Height 1;
+	}
+
+	States {
+	Spawn:
+		TNT1 A 0;
+	Visible:
+		SPUV ABCDEFGH 2;
+		Stop;
+	}
+}

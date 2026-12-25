@@ -5,7 +5,8 @@ enum EMoveBindingFlags {
 	                    
 	MB_DIRECT = 8,      
 	                    
-	MB_HOLD_BACK = 16   
+	MB_HOLD_BACK = 16,
+	MB_SUPER = 32       // needs a full super meter
 }
 
 class MoveBinding {
@@ -88,6 +89,7 @@ extend class BaseFighter {
 	}
 
 	bool TryMove(MoveBinding b) {
+		if ((b.flags & MB_SUPER) && superMeter < 0.5) return false;
 		if ((b.flags & MB_CROUCHING) && !ButtonDown("2")) return false;
 		if ((b.flags & MB_STANDING) && ButtonDown("2")) return false;
 		if ((b.flags & MB_HOLD_BACK) && !ButtonPressed(bt_left)) return false;

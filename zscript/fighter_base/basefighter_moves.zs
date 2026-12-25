@@ -225,6 +225,15 @@ extend class BaseFighter {
 		return true;
 	}
 
+	// First frame of a super move: spends the meter, stops the match and plays an effect over this fighter
+	void StartSuper(int freezeFrames, Name effectType) {
+		superMeter = 0;
+		if (session) session.match.superFreeze = freezeFrames;
+		
+		// Undo the forward offset hit effects get, and move towards the camera to draw in front
+		SpawnHitEffect(effectType, Pos + (bXFLIP ? 8 : -8, -1, 0), self);
+	}
+
 	void SpawnHitEffect(Name effectType, vector3 effectPos, BaseFighter victim) {
 		class<Actor> actorClass = effectType;
 		class<FighterHitEffect> cls = (class<FighterHitEffect>)(actorClass);

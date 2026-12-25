@@ -14,6 +14,7 @@ class MatchState {
 	int phaseFrame;            
 	int rounds[2];             
 	bool rematch[2];           
+	int superFreeze;           // frames left with both fighters stopped
 
 	void Begin(int newPhase, int frame) {
 		phase = newPhase;
@@ -23,6 +24,7 @@ class MatchState {
 	void CopyFrom(MatchState o) {
 		phase = o.phase;
 		phaseFrame = o.phaseFrame;
+		superFreeze = o.superFreeze;
 		for (int p = 0; p < 2; p++) {
 			rounds[p] = o.rounds[p];
 			rematch[p] = o.rematch[p];
@@ -39,7 +41,7 @@ class MatchState {
 	}
 
 	bool Equals(MatchState o) {
-		return phase == o.phase && phaseFrame == o.phaseFrame &&
+		return phase == o.phase && phaseFrame == o.phaseFrame && superFreeze == o.superFreeze &&
 			rounds[0] == o.rounds[0] && rounds[1] == o.rounds[1] &&
 			rematch[0] == o.rematch[0] && rematch[1] == o.rematch[1];
 	}
