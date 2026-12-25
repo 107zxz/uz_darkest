@@ -14,7 +14,10 @@ const BT_P2_SPECIAL = BT_USER4;
 const BT_MOVECANCEL = BT_USER1;
 
 
-const FIGHTER_INPUT_HISTORY = 27;
+const FIGHTER_INPUT_HISTORY = 48;
+
+// How far back ordinary moves look
+const INPUT_BUFFER = 27;
 
 extend class BaseFighter {
     int bt_left;
@@ -110,15 +113,27 @@ extend class BaseFighter {
         int reprLength = int(repr.Length());
 		int lastMatchingDir = 0;
 		int code = InputCodeAt(repr, 0);
-
-        for (int b = FIGHTER_INPUT_HISTORY-2; b >= 0; b--) {
 		
+		// Motions done twice (236236S) get the whole history
+		bool doubled = reprLength > 4;
+		bool dash = repr == "656" || repr == "454";
+
+        for (int b = (doubled ? FIGHTER_INPUT_HISTORY : INPUT_BUFFER) - 2; b >= 0; b--) {
+		
+			// Going through down is a motion, not a dash. Otherwise 236 5 236 would run.
+			if (dash && (inputQueue[b] & BT_DOWN)) {
+				matching = 0;
+				code = InputCodeAt(repr, 0);
+				continue;
+			}
+		
+			// Releases don't count for doubled motions, or a single 236 would match both halves
             while (
                 (
                     InputHasCode(code, inputQueue[b]) &&
                     !InputHasCode(code, inputQueue[b+1])
                 ) || (
-					reprLength > 3 &&
+					reprLength > 3 && !doubled &&
 					!InputHasCode(code, inputQueue[b]) &&
                     InputHasCode(code, inputQueue[b+1])
 				)
@@ -133,6 +148,8 @@ extend class BaseFighter {
 			}
             
             if (matching >= reprLength && (reprLength < 4 || InputHasCode(lastMatchingDir, inputQueue[0]))) {
+				// The longer history is for the motion, not for buffering the button
+				if (b > INPUT_BUFFER - 2) return false;
 				
 				inputQueue[1] = BT_MOVECANCEL;
 				for (int i = 2;i<FIGHTER_INPUT_HISTORY;i++)

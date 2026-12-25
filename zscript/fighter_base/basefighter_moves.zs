@@ -25,6 +25,8 @@ extend class BaseFighter {
 	bool inAir;
 
 	void MovesTick() {
+		if (UnlimitedMeter()) superMeter = 1.0;
+
 		if (!otherP.combo && TrainingRegen())
 			GiveBody(3);
 		
@@ -404,14 +406,23 @@ extend class BaseFighter {
 	
 	transient CVar trainingBlockVar;
 	transient CVar trainingRegenVar;
+	transient CVar unlimitedMeterVar;
 
 	bool TrainingBlock() {
+		if (multiplayer) return false;
 		if (!trainingBlockVar) trainingBlockVar = CVar.FindCVar('sv_trainingblock');
 		return trainingBlockVar && trainingBlockVar.GetBool();
 	}
 
 	bool TrainingRegen() {
+		if (multiplayer) return false;
 		if (!trainingRegenVar) trainingRegenVar = CVar.FindCVar('sv_trainingregen');
 		return trainingRegenVar && trainingRegenVar.GetBool();
+	}
+
+	bool UnlimitedMeter() {
+		if (multiplayer) return false;
+		if (!unlimitedMeterVar) unlimitedMeterVar = CVar.FindCVar('sv_unlimitedmeter');
+		return unlimitedMeterVar && unlimitedMeterVar.GetBool();
 	}
 }
