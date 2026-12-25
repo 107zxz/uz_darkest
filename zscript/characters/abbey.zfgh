@@ -4,7 +4,7 @@ class Abbey : BaseFighter {
 		BaseFighter.WinQuote "\"Never do anything again\"";
 	}
 
-	const SUPER_FREEZE_FRAMES = 28; // 0.5s at the game's 55.4 frames per second
+	const SUPER_FREEZE_FRAMES = 30; // 0.5s at 60 frames per second
 
 	override void SetupMoves() {
 		AddGroundMove("62146H", "62146S", MB_SUPER);

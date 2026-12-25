@@ -104,7 +104,8 @@ class AncestorReminderer : StaticEventHandler {
 	override void WorldLoaded (WorldEvent e) {
 		
 		
-		CVar.FindCVar('i_timescale').SetFloat(1.5833333333);
+		// The engine runs 35 tics per second; this makes it 60
+		CVar.FindCVar('i_timescale').SetFloat(60.0 / 35.0);
 
 		
 		
