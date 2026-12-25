@@ -214,12 +214,21 @@ class Abbey : BaseFighter {
 	Goto IDLE;
 	
 	236236S:
-	EB5H B 3 StartSuper(SUPER_FREEZE_FRAMES, 'SuperPuff');
+	EB5H B 3 StartSuper(SUPER_FREEZE_FRAMES, 'SuperPuff', (20, 10));
 	EB5H CDE 3;
-	EB5H F 8 {
-		HitLine(64,(0,0),15,'SlashPuff',(0.4,6),'236236S',MOVE_NOCANCEL);
+	EB5H F 6 {
+		HitLine(64,(0,0),15,'SlashPuff',(0,6),'236236S',MOVE_NOCANCEL);
 	}
-	EB5H GHD 4;
+	EB5H CDE 3;
+	EB5H F 6 {
+		HitLine(64,(0,0),15,'SlashPuff',(0,6),'236236S2',MOVE_NOCANCEL);
+	}
+	EB5H CDE 3;
+	EB5H F 16 {
+		HitLine(64,(0,0),15,'SlashPuff',(1,6),'236236S3',MOVE_NOCANCEL);
+	}
+	EB5H G 4 EndSuperFlash();
+	EB5H HD 4;
 	Goto IDLE;
 	
 	623H:

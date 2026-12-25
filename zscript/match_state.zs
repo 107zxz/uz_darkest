@@ -15,6 +15,11 @@ class MatchState {
 	int rounds[2];             
 	bool rematch[2];           
 	int superFreeze;           // frames left with both fighters stopped
+	bool superFlash;           // superflash camera and dim are on
+	int superOwner;            // pIdx of the last fighter to start a super
+	State superMove;           // first state of that super
+	vector2 superOffset;       // camera offset from its owner: X in world space, Y up
+	double superFov;
 
 	void Begin(int newPhase, int frame) {
 		phase = newPhase;
@@ -25,6 +30,11 @@ class MatchState {
 		phase = o.phase;
 		phaseFrame = o.phaseFrame;
 		superFreeze = o.superFreeze;
+		superFlash = o.superFlash;
+		superOwner = o.superOwner;
+		superMove = o.superMove;
+		superOffset = o.superOffset;
+		superFov = o.superFov;
 		for (int p = 0; p < 2; p++) {
 			rounds[p] = o.rounds[p];
 			rematch[p] = o.rematch[p];
@@ -42,6 +52,8 @@ class MatchState {
 
 	bool Equals(MatchState o) {
 		return phase == o.phase && phaseFrame == o.phaseFrame && superFreeze == o.superFreeze &&
+			superFlash == o.superFlash && superOwner == o.superOwner && superMove == o.superMove &&
+			superOffset == o.superOffset && superFov == o.superFov &&
 			rounds[0] == o.rounds[0] && rounds[1] == o.rounds[1] &&
 			rematch[0] == o.rematch[0] && rematch[1] == o.rematch[1];
 	}

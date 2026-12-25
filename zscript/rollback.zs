@@ -387,6 +387,12 @@ class RollbackSession play {
 		fighters[1].SimPhysicsStep();
 		fighters[0].SimStateStep();
 		fighters[1].SimStateStep();
+		
+		// In case the super was interrupted, or never called EndSuperFlash()
+		if (match.superFlash) {
+			BaseFighter owner = fighters[match.superOwner];
+			if (!owner.InStateSequence(owner.curstate, match.superMove)) match.superFlash = false;
+		}
 		StepMatch(frame, input0, input1);
 	}
 	

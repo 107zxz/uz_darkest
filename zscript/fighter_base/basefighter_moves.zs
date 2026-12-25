@@ -1,4 +1,5 @@
 const FRAME_DELTA = 0.5833333333;
+const SUPER_DEFAULT_FOV = 85.0;
 
 
 const HITSTUN_LIGHT = 3;
@@ -227,13 +228,26 @@ extend class BaseFighter {
 		return true;
 	}
 
-	// First frame of a super move: spends the meter, stops the match and plays an effect over this fighter
-	void StartSuper(int freezeFrames, Name effectType) {
+	// First frame of a super move: spends the meter, stops the match and plays an effect over this fighter.
+	// The superflash lasts until the move calls EndSuperFlash(), or ends or is interrupted.
+	// camOffset moves the camera (forward, up) from its usual spot on this fighter. A lower camFov zooms in more.
+	void StartSuper(int freezeFrames, Name effectType, Vector2 camOffset = (0,0), double camFov = SUPER_DEFAULT_FOV) {
 		superMeter = 0;
-		if (session) session.match.superFreeze = freezeFrames;
+		if (session) {
+			session.match.superFreeze = freezeFrames;
+			session.match.superFlash = true;
+			session.match.superOwner = pIdx;
+			session.match.superMove = curstate;
+			session.match.superOffset = (bXFLIP ? -camOffset.X : camOffset.X, camOffset.Y);
+			session.match.superFov = camFov;
+		}
 		
 		// Undo the forward offset hit effects get, and move towards the camera to draw in front
 		SpawnHitEffect(effectType, Pos + (bXFLIP ? 8 : -8, -1, 0), self);
+	}
+
+	void EndSuperFlash() {
+		if (session && session.match.superOwner == pIdx) session.match.superFlash = false;
 	}
 
 	void SpawnHitEffect(Name effectType, vector3 effectPos, BaseFighter victim) {
