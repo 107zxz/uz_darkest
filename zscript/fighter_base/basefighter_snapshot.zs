@@ -31,8 +31,9 @@ class FighterSnapshot play {
 	bool hasCombo;
 	ComboSequence combo;
 
-	// NOTE: Maybe adding a class to store projectile data seperately would do better
-	Array<ProjectileState> ownedProjectiles;
+	// Entries are reused between captures; only the first projectileCount are valid.
+	Array<ProjectileState> projectiles;
+	int projectileCount;
 
 	int userInts[USER_SLOTS];
 	double userDoubles[USER_SLOTS];
@@ -71,7 +72,12 @@ class FighterSnapshot play {
 			CopyCombo(f.combo, combo);
 		}
 		
-		ownedProjectiles.Copy(f.ownedProjectiles);
+		projectileCount = 0;
+		for (int i = 0; i < f.ownedProjectiles.Size(); i++) {
+			if (!f.ownedProjectiles[i]) continue;
+			if (projectileCount == projectiles.Size()) projectiles.Push(New('ProjectileState'));
+			projectiles[projectileCount++].Capture(f.ownedProjectiles[i]);
+		}
 
 		f.SaveRollbackState(self);
 	}
@@ -112,7 +118,15 @@ class FighterSnapshot play {
 			CopyCombo(combo, f.combo);
 		}
 		
-		f.ownedProjectiles.Copy(ownedProjectiles);
+		// Hide everything current, then bring back what was alive in this snapshot.
+		for (int i = 0; i < f.ownedProjectiles.Size(); i++)
+			if (f.ownedProjectiles[i]) f.ownedProjectiles[i].Expire();
+		f.ownedProjectiles.Clear();
+		for (int i = 0; i < projectileCount; i++) {
+			if (!projectiles[i].p) continue;
+			projectiles[i].Restore();
+			f.ownedProjectiles.Push(projectiles[i].p);
+		}
 
 		f.LoadRollbackState(self);
 	}
@@ -158,11 +172,13 @@ extend class FighterSnapshot {
 			for (int m = 0; m < combo.usedMoves.Size(); m++)
 				if (f.combo.usedMoves[m] != combo.usedMoves[m]) return "combo";
 		}
-		// NOTE: Add a more comprehensive comparison similar to above
-		if (f.ownedProjectiles.Size() != ownedProjectiles.Size()) return String.Format("projectilecount%dexp%d", f.ownedProjectiles.Size(), ownedProjectiles.Size());
-		for (int i = 0; i < f.ownedProjectiles.Size(); i++) {
-			if (!f.ownedProjectiles[i]) continue;
-			if (f.ownedProjectiles[i].position != ownedProjectiles[i].position) return String.Format("projectile%dpos", i);
+		if (f.ownedProjectiles.Size() != projectileCount)
+			return String.Format("projectile count (%d, expected %d)", f.ownedProjectiles.Size(), projectileCount);
+		ProjectileState current = New('ProjectileState');
+		for (int i = 0; i < projectileCount; i++) {
+			if (!f.ownedProjectiles[i]) return String.Format("projectile %d (destroyed)", i);
+			current.Capture(f.ownedProjectiles[i]);
+			if (!current.Matches(projectiles[i])) return String.Format("projectile %d", i);
 		}
 		return "";
 	}

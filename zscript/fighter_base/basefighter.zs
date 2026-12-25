@@ -25,7 +25,7 @@ class BaseFighter : Actor abstract {
 	double superMeter;
 	property superMeter: superMeter;
 	
-	Array<ProjectileState> ownedProjectiles;
+	Array<NetworkedProjectile> ownedProjectiles;
 
 	Default {
 	
@@ -134,12 +134,9 @@ class BaseFighter : Actor abstract {
 	void AdvanceState() {
 		// Tic projectiles
 		for (int i = 0; i < ownedProjectiles.Size(); i++) {
-			if (!ownedProjectiles[i]) continue;
-
-			if (--ownedProjectiles[i].projectiletics <= 0) {
-				ownedProjectiles[i].p.SetState(ownedProjectiles[i].p.CurState.NextState);
-        		ownedProjectiles[i].projectileTics = ownedProjectiles[i].p.curstate.Tics;
-			}
+			NetworkedProjectile p = ownedProjectiles[i];
+			if (p) p.SimStep();
+			if (!p || p.expired) ownedProjectiles.Delete(i--);
 		}
 
 		if (tics == -1) return;

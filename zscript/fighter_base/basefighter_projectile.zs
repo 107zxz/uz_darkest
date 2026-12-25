@@ -1,62 +1,93 @@
-class ProjectileState play {
-    State projectileState;
-    vector3 position;
-    vector3 velocity;
-    int projectileTics;
-    int freezeTics;
-	
-	int bornFrame;       
-	int ownerIdx;        
-	bool pendingReplay;
+// Value copy of one projectile, stored in FighterSnapshot.
+// Must not be "play" scoped: snapshots are captured while the engine is predicting,
+// and it destroys any play object created during prediction.
+class ProjectileState {
+	NetworkedProjectile p;
 
-    NetworkedProjectile p;
+	State actorState;
+	int actorTics;
+	vector3 position;
+	vector3 velocity;
+	double angle;
+	bool xFlip;
+	bool invisible;
 
-    void capture() {
-        projectileState = p.curstate;
-        position = p.pos;
-        velocity = p.vel;
-        projectileTics = p.tics;
-        freezeTics = p.freezetics;
-    }
-    
-    void restore() {
-        p.setState(projectileState, true);
-        p.SetOrigin(position, true);
-        p.vel = velocity;
-        p.tics = projectileTics;
-        p.freezetics = freezeTics;
-    }
-}
-
-class NetworkedProjectile : Actor abstract {
-
-    Default {
-        +CLIENTSIDE;
-    }
-
-    ProjectileState projectileState;
-    bool networked;
-
-    void InitializeProjectile() {
-        Tick();
-        projectileState = New('ProjectileState');
-        projectileState.p = self;
-        projectileState.capture();
-    }
-
-    void PlaceProjectile(vector3 basePos, BaseFighter source) {
-		if (source == null) return;
-		bXFLIP = source.bXFLIP;
-		int offsetMult = bXFLIP ? -1 : 1;
-		double effectZ = basePos.Z;
-		SetOrigin((basePos.X + 8 * offsetMult, basePos.Y, effectZ), false);
+	void Capture(NetworkedProjectile proj) {
+		p = proj;
+		actorState = p.curstate;
+		actorTics = p.tics;
+		position = p.Pos;
+		velocity = p.Vel;
+		angle = p.Angle;
+		xFlip = p.bXFLIP;
+		invisible = p.bINVISIBLE;
 	}
 
-    override void Tick() {
-		if (networked) return;
+	play void Restore() {
+		p.SetState(actorState, true);
+		p.tics = actorTics;
+		p.SetOrigin(position, true);
+		p.Vel = velocity;
+		p.Angle = angle;
+		p.bXFLIP = xFlip;
+		p.bINVISIBLE = invisible;
+		p.expired = false;
+	}
 
-        Actor.Tick();
-    }
+	bool Matches(ProjectileState o) const {
+		return actorState == o.actorState && actorTics == o.actorTics &&
+			position == o.position && velocity == o.velocity &&
+			angle == o.angle && xFlip == o.xFlip && invisible == o.invisible;
+	}
+}
+
+// In a session the owning fighter steps this actor, not the engine.
+// To remove one from a state action call Expire(), not Destroy(): a rollback may need it back.
+class NetworkedProjectile : Actor abstract {
+	BaseFighter source;
+	bool networked;
+	int bornFrame;
+	int endFrame;
+	bool expired;
+	bool pendingReplay;
+
+	Default {
+		+CLIENTSIDE;
+	}
+
+	// Used for new projectiles and for ones reused by a replay, so both start identically.
+	void Launch(BaseFighter owner, vector3 basePos, bool reused) {
+		source = owner;
+		expired = false;
+		pendingReplay = false;
+		bXFLIP = source.bXFLIP;
+		bINVISIBLE = Default.bINVISIBLE;
+		Angle = source.Angle;
+		Vel = (0, 0, 0);
+		SetOrigin((basePos.X, basePos.Y, basePos.Z), reused);
+		SetStateLabel('Spawn');
+	}
+
+	void SimStep() {
+		if (tics == -1) return;
+		if (--tics > 0) return;
+		if (curstate.NextState) SetState(curstate.NextState);
+		else Expire();
+	}
+
+	void Expire() {
+		if (!networked) {
+			Destroy();
+			return;
+		}
+		expired = true;
+		bINVISIBLE = true;
+		if (source && source.session) endFrame = source.session.currentFrame;
+	}
+
+	override void Tick() {
+		if (!networked) Super.Tick();
+	}
 }
 
 // class NetworkedProjectile : Actor {
@@ -92,7 +123,7 @@ class ProjectileTest : NetworkedProjectile {
 		SPAWN:
 			TNT1 A 0;
 		Visible:
-			GARL ABCD 3 {SetOrigin(Pos + (1,0,0),true);}
+			GARL ABCD 3 {SetOrigin(Pos + (bXFLIP ? -1 : 1,0,0),true);}
 			// GARL ABCD 3 {Vel.X = 3;}
 			Loop;
 	}

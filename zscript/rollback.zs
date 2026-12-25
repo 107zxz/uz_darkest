@@ -55,6 +55,7 @@ class RollbackSession play {
 	int lastRollbackFrames;
 
 	Array<FighterHitEffect> effects;  
+	Array<NetworkedProjectile> projectiles;
 	int shakeStart;
 	int shakeEnd;
 	int shakeIntensity;
@@ -294,13 +295,9 @@ class RollbackSession play {
 			if (e && e.bornFrame >= frame) e.pendingReplay = true;
 		}
 
-		// Rollback each player's projectiles
-		for (int i = 0; i < fighters[0].ownedProjectiles.Size(); i++) {
-			ProjectileState p = fighters[0].ownedProjectiles[i];
-			if (p && p.bornFrame >= frame) p.pendingReplay = true;
-		}
-		for (int i = 0; i < fighters[1].ownedProjectiles.Size(); i++) {
-			ProjectileState p = fighters[1].ownedProjectiles[i];
+		// Restoring the snapshots hid these; the replay reuses them if they spawn again
+		for (int i = 0; i < projectiles.Size(); i++) {
+			NetworkedProjectile p = projectiles[i];
 			if (p && p.bornFrame >= frame) p.pendingReplay = true;
 		}
 
@@ -473,30 +470,35 @@ class RollbackSession play {
 		}
 	}
 
+	void SpawnProjectile(class<NetworkedProjectile> cls, vector3 pos, BaseFighter source) {
+		NetworkedProjectile proj;
+		for (int i = 0; i < projectiles.Size() && !proj; i++) {
+			NetworkedProjectile p = projectiles[i];
+			if (p && p.pendingReplay && p.bornFrame == currentFrame &&
+				p.source == source && p.GetClass() == cls) proj = p;
+		}
+
+		bool reused = proj != null;
+		if (!reused) {
+			proj = NetworkedProjectile(Actor.SpawnClientSide(cls, pos));
+			if (!proj) return;
+			proj.networked = true;
+			proj.bornFrame = currentFrame;
+			projectiles.Push(proj);
+		}
+		proj.Launch(source, pos, reused);
+		if (proj && !proj.expired) source.ownedProjectiles.Push(proj);
+	}
+
 	void PruneProjectiles() {
 		int rewindLimit = RewindLimit();
-		
-		// for (int pidx = 0; pidx < 2; pidx++) {
-		// 	for (int i = 0; i < fighters[pidx].ownedProjectiles.Size(); i++) {
-		// 		ProjectileState p = fighters[pidx].ownedProjectiles[i];
-
-		// 		if (!p) continue;
-
-		// 		if (!p.p) {
-		// 			Console.Printf("Deleting projectile due to object death.\n");
-		// 			fighters[pidx].ownedProjectiles.Delete(i);        
-		// 		} else if (p.pendingReplay) {
-		// 			if (p.bornFrame < simFrame) {
-		// 				Console.Printf("Deleting projectile due to pending replay\n");
-		// 				p.p.Destroy();          
-		// 				fighters[pidx].ownedProjectiles.Delete(i);
-		// 			}
-		// 		} else if (p.bornFrame < rewindLimit && false) {
-		// 			Console.Printf("Deleting projectile due to exiting rewind window\n");
-		// 			fighters[pidx].ownedProjectiles.Delete(i);
-		// 		}
-		// 	}
-		// }
+		for (int i = projectiles.Size() - 1; i >= 0; i--) {
+			NetworkedProjectile p = projectiles[i];
+			// Either the replay never spawned it again, or it ended too long ago to be rolled back to
+			bool finished = p && (p.pendingReplay ? p.bornFrame < simFrame : p.expired && p.endFrame < rewindLimit);
+			if (finished) p.Destroy();
+			if (!p || finished) projectiles.Delete(i);
+		}
 	}
 
 	void TriggerShake(int intensity, int duration) {
