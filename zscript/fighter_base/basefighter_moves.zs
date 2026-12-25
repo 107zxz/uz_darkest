@@ -107,7 +107,7 @@ extend class BaseFighter {
 		if (inAir)
 			Vel += (0, 0, FRAME_DELTA);
 		
-		TakeHitDamage(inflictor, int(dmg * inflictor.combo.proration));
+		TakeHitDamage(int(dmg * inflictor.combo.proration));
 		if (flags & MOVE_WALLBOUNCE) {
 			SetStateLabel('WALLBOUNCE');
 		} else
@@ -116,23 +116,13 @@ extend class BaseFighter {
 		ScreenShake(dmg/3, To60Hz(dmg / 2));
 	}
 
-	void TakeHitDamage(BaseFighter inflictor, int damage) {
+	void TakeHitDamage(int damage) {
 		if (damage <= 0) return;
 
 		Health = max(1, Health - damage);
 
 		superMeter += damage * 0.004;
 		superMeter = min(superMeter, 1.0);
-
-		int kickback = int(gameinfo.defKickback * G_SkillPropertyFloat(SKILLP_KickbackFactor));
-		if (kickback <= 0 || Mass <= 0) return;
-		double thrust = clamp((damage * 0.125 * kickback) / Mass, 0., 32.);
-		if (thrust < 0.01) return;
-
-		double dir = inflictor.Facing();
-		if (Pos.X > inflictor.Pos.X) dir = 1;
-		else if (Pos.X < inflictor.Pos.X) dir = -1;
-		Vel.X += thrust * dir;
 	}
 
 	

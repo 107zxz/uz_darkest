@@ -151,7 +151,7 @@ class ProjectileTest : NetworkedProjectile {
 	}
 
 	override bool OnContact() {
-		return source.ProjectileHit(Pos, HITSTUN_MEDIUM, 'SmashPuff', (0.75,0), '236L');
+		return source.ProjectileHit(Pos, HITSTUN_MEDIUM, 'SmashPuff', (1.61,0), '236L');
 	}
 	
 	States {

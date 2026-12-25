@@ -95,10 +95,10 @@ class Mishka : BaseFighter {
 	EB22 A 2 {
 		SetOrigin((Pos.X,0,0),true);
 		otherP.SetOrigin((Pos.X+20 * Facing(),0,0),true);
-		HitLine(96,(0,0),HITSTUN_HEAVY,'SlashPuff',(0.8,6),'THROW', MOVE_NOCANCEL);
+		HitLine(96,(0,0),HITSTUN_HEAVY,'SlashPuff',(1.87,6),'THROW', MOVE_NOCANCEL);
 	}
 	EB22 B 3 {
-		HitLine(96,(0,0),HITSTUN_HEAVY,'SlashPuff',(2.5,8),'THROW2', MOVE_NOCANCEL);
+		HitLine(96,(0,0),HITSTUN_HEAVY,'SlashPuff',(3.57,8),'THROW2', MOVE_NOCANCEL);
 	}
 	EB22 A 14;
 	Goto IDLE;
@@ -106,21 +106,21 @@ class Mishka : BaseFighter {
 	J5P:
 	---- A 2;
 	EBJP A 3;
-	EBJP A 14 HitLine(32,(0,-16),HITSTUN_MEDIUM,'SmashPuff',(0.5,2),'J5P', MOVE_BLOCKHIGH);
+	EBJP A 14 HitLine(32,(0,-16),HITSTUN_MEDIUM,'SmashPuff',(1.36,2),'J5P', MOVE_BLOCKHIGH);
 	Goto JUMP;
 	
 	J5S:
 	---- A 2;
 	EBJP A 5;
 	EBJS A 3 {
-		HitLine(32,(0,-8),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S', MOVE_BLOCKHIGH) ||
-		HitLine(32,(0,0),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S', MOVE_BLOCKHIGH) ||
-		HitLine(32,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(0.75,0),'J5S', MOVE_BLOCKHIGH);
+		HitLine(32,(0,-8),HITSTUN_MEDIUM,'SlashPuff',(1.61,0),'J5S', MOVE_BLOCKHIGH) ||
+		HitLine(32,(0,0),HITSTUN_MEDIUM,'SlashPuff',(1.61,0),'J5S', MOVE_BLOCKHIGH) ||
+		HitLine(32,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(1.61,0),'J5S', MOVE_BLOCKHIGH);
 	}
 	EBJS A 3 {
-		HitLine(32,(0,-8),HITSTUN_LIGHT,'SlashPuff',(0.75,0),'J5S2', MOVE_BLOCKHIGH) ||
-		HitLine(32,(0,0),HITSTUN_LIGHT,'SlashPuff',(0.75,0),'J5S2', MOVE_BLOCKHIGH) ||
-		HitLine(32,(0,-16),HITSTUN_LIGHT,'SlashPuff',(0.75,0),'J5S2', MOVE_BLOCKHIGH);
+		HitLine(32,(0,-8),HITSTUN_LIGHT,'SlashPuff',(1.18,0),'J5S2', MOVE_BLOCKHIGH) ||
+		HitLine(32,(0,0),HITSTUN_LIGHT,'SlashPuff',(1.18,0),'J5S2', MOVE_BLOCKHIGH) ||
+		HitLine(32,(0,-16),HITSTUN_LIGHT,'SlashPuff',(1.18,0),'J5S2', MOVE_BLOCKHIGH);
 	}
 	Goto JUMP;
 	
@@ -128,9 +128,9 @@ class Mishka : BaseFighter {
 	---- A 2;
 	EBJP A 7;
 	EBJH A 14 {
-		HitLine(64,(0,0),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
-		HitLine(64,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
-		HitLine(64,(0,16),HITSTUN_MEDIUM,'SlashPuff',(1,0),'J5H', MOVE_BLOCKHIGH, (0,2.5));
+		HitLine(64,(0,0),HITSTUN_MEDIUM,'SlashPuff',(1.86,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
+		HitLine(64,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(1.86,0),'J5H', MOVE_BLOCKHIGH, (0,2.5)) ||
+		HitLine(64,(0,16),HITSTUN_MEDIUM,'SlashPuff',(1.86,0),'J5H', MOVE_BLOCKHIGH, (0,2.5));
 	}
 	Goto JUMP;
 	
@@ -138,7 +138,7 @@ class Mishka : BaseFighter {
 	---- A 2;
 	MISH BC 3;
 	MISH C 17;
-	MISH D 5 HitLine(86,(0,16),HITSTUN_HEAVY,'SlashPuff',(40,3),'N5P',MOVE_WALLBOUNCE);
+	MISH D 5 HitLine(86,(0,16),HITSTUN_HEAVY,'SlashPuff',(41.07,3),'N5P',MOVE_WALLBOUNCE);
 	MISH C 10;
 	MISH B 3;
 	Goto IDLE;
@@ -152,8 +152,8 @@ class Mishka : BaseFighter {
 	---- A 2;
 	EB5H BCDE 3;
 	EB5H F 5 {
-		HitLine(72,(0,0),HITSTUN_MEDIUM,'SlashPuff',(0.4,6),'N5H') ||
-		HitLine(72,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(0.4,6),'N5H');
+		HitLine(72,(0,0),HITSTUN_MEDIUM,'SlashPuff',(1.26,6),'N5H') ||
+		HitLine(72,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(1.26,6),'N5H');
 	}
 	EB5H GHD 3;
 	Goto IDLE;
@@ -162,7 +162,7 @@ class Mishka : BaseFighter {
 	---- A 2;
 	MICR BC 3;
 	MICR C 17;
-	MICR D 5 HitLine(86,(0,-16),HITSTUN_HEAVY,'SlashPuff',(40,3),'N5P',MOVE_WALLBOUNCE);
+	MICR D 5 HitLine(86,(0,-16),HITSTUN_HEAVY,'SlashPuff',(41.07,3),'N5P',MOVE_WALLBOUNCE);
 	MICR C 10;
 	MICR B 3;
 	Goto IDLE;
@@ -170,7 +170,7 @@ class Mishka : BaseFighter {
 	N2S:
 	---- A 2;
 	EBCM A 5;
-	EBCM B 5 HitLine(64,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(0.4,6),'N2S',MOVE_BLOCKLOW);
+	EBCM B 5 HitLine(64,(0,-16),HITSTUN_MEDIUM,'SlashPuff',(1.26,6),'N2S',MOVE_BLOCKLOW);
 	EBCM C 5;
 	EBCH A 5;
 	Goto IDLE;
@@ -179,8 +179,8 @@ class Mishka : BaseFighter {
 	---- A 2;
 	EB2H BCD 5;
 	EB2H E 5 {
-		HitLine(64,(0,32),HITSTUN_MEDIUM,'SlashPuff',(0.4,6),'N2H') ||
-		HitLine(64,(0,0),HITSTUN_MEDIUM,'SlashPuff',(0.4,6),'N2H');
+		HitLine(64,(0,32),HITSTUN_MEDIUM,'SlashPuff',(1.26,6),'N2H') ||
+		HitLine(64,(0,0),HITSTUN_MEDIUM,'SlashPuff',(1.26,6),'N2H');
 	}
 	EB2H FG 5;
 	Goto IDLE;
@@ -213,19 +213,19 @@ class Mishka : BaseFighter {
 	}
 	EB63 AA 5;
 	EB63 B 5 {
-		HitLine(64,(0,0),HITSTUN_LIGHT,'SlashPuff',(0,3),'623H',MOVE_NOCANCEL) ||
-		HitLine(64,(0,-16),HITSTUN_LIGHT,'SlashPuff',(0,3),'623H',MOVE_NOCANCEL);
+		HitLine(64,(0,0),HITSTUN_LIGHT,'SlashPuff',(0.43,3),'623H',MOVE_NOCANCEL) ||
+		HitLine(64,(0,-16),HITSTUN_LIGHT,'SlashPuff',(0.43,3),'623H',MOVE_NOCANCEL);
 	}
 	EB63 CD 3 {
 		bSHOOTABLE = true;
 	}
 	EB63 E 5 {
-		HitLine(64,(0,0),HITSTUN_LIGHT,'SlashPuff',(0,3),'623H2',MOVE_NOCANCEL) ||
-		HitLine(64,(0,-16),HITSTUN_LIGHT,'SlashPuff',(0,3),'623H2',MOVE_NOCANCEL);
+		HitLine(64,(0,0),HITSTUN_LIGHT,'SlashPuff',(0.43,3),'623H2',MOVE_NOCANCEL) ||
+		HitLine(64,(0,-16),HITSTUN_LIGHT,'SlashPuff',(0.43,3),'623H2',MOVE_NOCANCEL);
 	}
 	EB63 B 5 {
-		HitLine(64,(0,0),HITSTUN_LIGHT,'SlashPuff',(2,3),'623H3',MOVE_NOCANCEL) ||
-		HitLine(64,(0,-16),HITSTUN_LIGHT,'SlashPuff',(2,3),'623H3',MOVE_NOCANCEL);
+		HitLine(64,(0,0),HITSTUN_LIGHT,'SlashPuff',(2.43,3),'623H3',MOVE_NOCANCEL) ||
+		HitLine(64,(0,-16),HITSTUN_LIGHT,'SlashPuff',(2.43,3),'623H3',MOVE_NOCANCEL);
 	}
 	EB63 CAA 5;
 	TNT1 A 0 {
@@ -246,12 +246,12 @@ class Mishka : BaseFighter {
 	---- A 2;
 	EBQB BCDE 3;
 	EBQB F 5 {
-		HitLine(96,(0,8),HITSTUN_HEAVY,'SlashPuff',(0.4,4),'214H') ||
-		HitLine(96,(0,-16),HITSTUN_HEAVY,'SlashPuff',(0.4,4),'214H');
+		HitLine(96,(0,8),HITSTUN_HEAVY,'SlashPuff',(1.47,4),'214H') ||
+		HitLine(96,(0,-16),HITSTUN_HEAVY,'SlashPuff',(1.47,4),'214H');
 	}
 	EBQB F 7 {
-		HitLine(96,(0,8),HITSTUN_HEAVY,'SlashPuff',(0.4,7),'214H2') ||
-		HitLine(96,(0,-16),HITSTUN_HEAVY,'SlashPuff',(0.4,7),'214H2');
+		HitLine(96,(0,8),HITSTUN_HEAVY,'SlashPuff',(1.47,7),'214H2') ||
+		HitLine(96,(0,-16),HITSTUN_HEAVY,'SlashPuff',(1.47,7),'214H2');
 	}
 	EBQB GGG 3;
 	EB5H HH 3;
@@ -261,7 +261,7 @@ class Mishka : BaseFighter {
 	---- A 2;
 	EBQB BCDE 3;
 	EBQB J 14 {
-		HitLine(96,(0,-16),HITSTUN_HEAVY,'SlashPuff',(0.4,6),'214M', MOVE_BLOCKLOW);
+		HitLine(96,(0,-16),HITSTUN_HEAVY,'SlashPuff',(1.47,6),'214M', MOVE_BLOCKLOW);
 	}
 	EBQB GG 3;
 	EB5H H 3;
