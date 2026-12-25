@@ -7,7 +7,7 @@ class Abbey : BaseFighter {
 	const SUPER_FREEZE_FRAMES = 28; // 0.5s at the game's 55.4 frames per second
 
 	override void SetupMoves() {
-		AddGroundMove("236236S", "236236S", MB_SUPER);
+		AddGroundMove("62146H", "62146S", MB_SUPER);
 		Super.SetupMoves();
 	}
 
@@ -213,27 +213,32 @@ class Abbey : BaseFighter {
 	EB26 DD 5;
 	Goto IDLE;
 	
-	236236S:
+	62146S:
 	EB5H B 3 StartSuper(SUPER_FREEZE_FRAMES, 'SuperPuff', (20, 10));
 	EB5H CDE 3;
 	EB5H F 6 {
-		if (!HitLine(64,(0,0),15,'SlashPuff',(0,0),'236236S',MOVE_NOCANCEL)) {
+		if (!HitLine(64,(0,0),15,'SlashPuff',(0,0),'62146S',MOVE_NOCANCEL)) {
 			EndSuperFlash();
-			return ResolveState("IDLE");
+			return ResolveState("WHIFF");
 		}
 
 		return ResolveState(null);
 	}
 	EB5H CDE 3;
 	EB5H F 6 {
-		HitLine(64,(0,0),15,'SlashPuff',(0,0),'236236S2',MOVE_NOCANCEL);
+		HitLine(64,(0,0),15,'SlashPuff',(0,0),'62146S2',MOVE_NOCANCEL);
 	}
 	EB5H CDE 3;
 	EB5H F 16 {
-		HitLine(64,(0,0),15,'SlashPuff',(5,6),'236236S3',MOVE_NOCANCEL);
+		HitLine(64,(0,0),15,'SlashPuff',(5,6),'62146S3',MOVE_NOCANCEL);
 	}
 	EB5H G 4 EndSuperFlash();
 	EB5H HD 4;
+	Goto IDLE;
+
+	WHIFF:
+	EB5H CDE 3;
+	EBGB B 24;
 	Goto IDLE;
 	
 	623H:

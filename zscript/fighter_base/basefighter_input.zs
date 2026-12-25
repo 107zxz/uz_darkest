@@ -114,11 +114,11 @@ extend class BaseFighter {
 		int lastMatchingDir = 0;
 		int code = InputCodeAt(repr, 0);
 		
-		// Motions done twice (236236S) get the whole history
-		bool doubled = reprLength > 4;
+		// Long motions (62146S, 236236S) get the whole history
+		bool longMotion = reprLength > 4;
 		bool dash = repr == "656" || repr == "454";
 
-        for (int b = (doubled ? FIGHTER_INPUT_HISTORY : INPUT_BUFFER) - 2; b >= 0; b--) {
+        for (int b = (longMotion ? FIGHTER_INPUT_HISTORY : INPUT_BUFFER) - 2; b >= 0; b--) {
 		
 			// Going through down is a motion, not a dash. Otherwise 236 5 236 would run.
 			if (dash && (inputQueue[b] & BT_DOWN)) {
@@ -127,13 +127,14 @@ extend class BaseFighter {
 				continue;
 			}
 		
-			// Releases don't count for doubled motions, or a single 236 would match both halves
+			// In long motions a release only counts for the first direction, which may have been held
+			// since before the motion. Otherwise a single 236 would match both halves of 236236.
             while (
                 (
                     InputHasCode(code, inputQueue[b]) &&
                     !InputHasCode(code, inputQueue[b+1])
                 ) || (
-					reprLength > 3 && !doubled &&
+					reprLength > 3 && (!longMotion || matching == 0) &&
 					!InputHasCode(code, inputQueue[b]) &&
                     InputHasCode(code, inputQueue[b+1])
 				)
