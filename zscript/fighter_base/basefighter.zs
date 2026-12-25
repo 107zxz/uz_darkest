@@ -24,6 +24,8 @@ class BaseFighter : Actor abstract {
 	
 	double superMeter;
 	property superMeter: superMeter;
+	
+	Array<ProjectileState> ownedProjectiles;
 
 	Default {
 	
@@ -97,8 +99,6 @@ class BaseFighter : Actor abstract {
 	}
 
 	void SimPhysicsStep() {
-		
-		
 		ClearInterpolation();
 
 		bool wasAirborne = Pos.Z != FloorZ;
@@ -132,8 +132,20 @@ class BaseFighter : Actor abstract {
 
 	
 	void AdvanceState() {
+		// Tic projectiles
+		for (int i = 0; i < ownedProjectiles.Size(); i++) {
+			if (!ownedProjectiles[i]) continue;
+
+			if (--ownedProjectiles[i].projectiletics <= 0) {
+				ownedProjectiles[i].p.SetState(ownedProjectiles[i].p.CurState.NextState);
+        		ownedProjectiles[i].projectileTics = ownedProjectiles[i].p.curstate.Tics;
+			}
+		}
+
 		if (tics == -1) return;
-		if (--tics <= 0) SetState(curstate.NextState);
+		if (--tics <= 0) {
+			SetState(curstate.NextState);
+		}
 	}
 }
 

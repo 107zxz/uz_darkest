@@ -85,20 +85,3 @@ class SlashPuff : FighterHitEffect {
 	}
 }
 
-
-class ProjectileTest : FighterHitEffect {
-	override double HitEffectVerticalOffset() { return 0; }
-	
-	Default {
-		+NOGRAVITY;
-		Scale 0.3;
-	}
-	
-	States {
-		SPAWN:
-			TNT1 A 0;
-		Visible:
-			GARL ABCD 3 {SetOrigin(Pos + (3,0,0),true);}
-			Loop;
-	}
-}

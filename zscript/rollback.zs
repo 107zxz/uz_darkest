@@ -86,6 +86,14 @@ class RollbackSession play {
 		s.laggedLocalCoop = debugRemote && !playeringame[1];
 		s.logRollbacks = debugVar && debugVar.GetInt() > 0;
 
+		CVar syncVar = CVar.FindCVar('cl_rollbacksynctest');
+		if (!multiplayer && syncVar && syncVar.GetInt() > 0) {
+			s.syncTestFrames = min(syncVar.GetInt(), MAX_SYNC_TEST);
+			s.syncCheck[0] = New('FighterSnapshot');
+			s.syncCheck[1] = New('FighterSnapshot');
+			s.syncMatch = New('MatchState');
+		}
+
 		fighter0.session = s;
 		fighter1.session = s;
 		return s;
@@ -161,7 +169,8 @@ class RollbackSession play {
 		Advance(target);
 		if (syncTestFrames > 0) RunSyncTest();
 		PruneEffects();
-		PruneSegments();
+		PruneProjectiles();
+		PruneSegments(); 
 	}
 
 	int InputTic(int frame) {
@@ -284,6 +293,17 @@ class RollbackSession play {
 			FighterHitEffect e = effects[i];
 			if (e && e.bornFrame >= frame) e.pendingReplay = true;
 		}
+
+		// Rollback each player's projectiles
+		for (int i = 0; i < fighters[0].ownedProjectiles.Size(); i++) {
+			ProjectileState p = fighters[0].ownedProjectiles[i];
+			if (p && p.bornFrame >= frame) p.pendingReplay = true;
+		}
+		for (int i = 0; i < fighters[1].ownedProjectiles.Size(); i++) {
+			ProjectileState p = fighters[1].ownedProjectiles[i];
+			if (p && p.bornFrame >= frame) p.pendingReplay = true;
+		}
+
 		if (shakeStart >= frame) {
 			shakeStart = -1;
 			shakeEnd = -1;
@@ -451,6 +471,32 @@ class RollbackSession play {
 				effects.Delete(i);        
 			}
 		}
+	}
+
+	void PruneProjectiles() {
+		int rewindLimit = RewindLimit();
+		
+		// for (int pidx = 0; pidx < 2; pidx++) {
+		// 	for (int i = 0; i < fighters[pidx].ownedProjectiles.Size(); i++) {
+		// 		ProjectileState p = fighters[pidx].ownedProjectiles[i];
+
+		// 		if (!p) continue;
+
+		// 		if (!p.p) {
+		// 			Console.Printf("Deleting projectile due to object death.\n");
+		// 			fighters[pidx].ownedProjectiles.Delete(i);        
+		// 		} else if (p.pendingReplay) {
+		// 			if (p.bornFrame < simFrame) {
+		// 				Console.Printf("Deleting projectile due to pending replay\n");
+		// 				p.p.Destroy();          
+		// 				fighters[pidx].ownedProjectiles.Delete(i);
+		// 			}
+		// 		} else if (p.bornFrame < rewindLimit && false) {
+		// 			Console.Printf("Deleting projectile due to exiting rewind window\n");
+		// 			fighters[pidx].ownedProjectiles.Delete(i);
+		// 		}
+		// 	}
+		// }
 	}
 
 	void TriggerShake(int intensity, int duration) {

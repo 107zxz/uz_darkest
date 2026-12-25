@@ -31,6 +31,9 @@ class FighterSnapshot play {
 	bool hasCombo;
 	ComboSequence combo;
 
+	// NOTE: Maybe adding a class to store projectile data seperately would do better
+	Array<ProjectileState> ownedProjectiles;
+
 	int userInts[USER_SLOTS];
 	double userDoubles[USER_SLOTS];
 
@@ -67,6 +70,8 @@ class FighterSnapshot play {
 			if (combo == null) combo = New('ComboSequence');
 			CopyCombo(f.combo, combo);
 		}
+		
+		ownedProjectiles.Copy(f.ownedProjectiles);
 
 		f.SaveRollbackState(self);
 	}
@@ -106,6 +111,8 @@ class FighterSnapshot play {
 			if (f.combo == null) f.combo = New('ComboSequence');
 			CopyCombo(combo, f.combo);
 		}
+		
+		f.ownedProjectiles.Copy(ownedProjectiles);
 
 		f.LoadRollbackState(self);
 	}
@@ -150,7 +157,13 @@ extend class FighterSnapshot {
 				f.combo.usedMoves.Size() != combo.usedMoves.Size()) return "combo";
 			for (int m = 0; m < combo.usedMoves.Size(); m++)
 				if (f.combo.usedMoves[m] != combo.usedMoves[m]) return "combo";
-		}  
+		}
+		// NOTE: Add a more comprehensive comparison similar to above
+		if (f.ownedProjectiles.Size() != ownedProjectiles.Size()) return String.Format("projectilecount%dexp%d", f.ownedProjectiles.Size(), ownedProjectiles.Size());
+		for (int i = 0; i < f.ownedProjectiles.Size(); i++) {
+			if (!f.ownedProjectiles[i]) continue;
+			if (f.ownedProjectiles[i].position != ownedProjectiles[i].position) return String.Format("projectile%dpos", i);
+		}
 		return "";
 	}
 }

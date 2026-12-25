@@ -95,6 +95,7 @@ extend class BaseFighter {
 		
 		if (!(flags & MOVE_NOSCREENFREEZE))
 			freezetics = To60Hz(dmg);
+			
 		Vel = (knockback.X * FRAME_DELTA * -Facing(),0,knockback.Y * FRAME_DELTA);
 		
 		// Extra air juggle
@@ -211,6 +212,46 @@ extend class BaseFighter {
 		}
 		FighterHitEffect effect = FighterHitEffect(SpawnClientSide(cls, effectPos));
 		if (effect) effect.InitializeHitEffect(self, victim);
+	}
+	
+	void SpawnNetworkedProjectile(Name projectileName, vector3 spawnPos) {
+		class<Actor> actorClass = projectileName;
+		if (session) {
+
+			// Teleport an existing projectile if there is one
+			if (session.currentFrame < session.presentedFrame) {
+				for (int i = 0; i < ownedProjectiles.Size(); i++) {
+					NetworkedProjectile e = ownedProjectiles[i].p;
+
+					Console.Printf("Comparing pr: %d, bf: %d, oidx: %d, cl: %s", e.projectileState.pendingReplay, e.projectileState.bornFrame, e.projectileState.ownerIdx, e.GetClassName());
+					if (e && e.projectileState.pendingReplay && e.projectileState.bornFrame == session.currentFrame &&
+						e.projectileState.ownerIdx == pIdx && e.GetClass() == actorClass) {
+						Console.Printf("Detected existing, replacing");
+						e.projectileState.pendingReplay = false;
+						e.PlaceProjectile(spawnPos, self);
+						return;
+					}
+				}
+			}
+
+		
+			// See below: rewrite below logic into here
+			NetworkedProjectile proj = NetworkedProjectile(SpawnClientSide(actorClass, spawnPos));
+			if (!proj) return;
+			proj.networked = true;
+			proj.InitializeProjectile();
+			proj.projectileState.bornFrame = session.currentFrame;
+			proj.projectileState.ownerIdx = pIdx;
+			proj.projectileState.capture();
+			Console.Printf("Spawning new, should only happen once per move");
+			
+			ownedProjectiles.Push(proj.projectileState);
+			return;
+		}
+		NetworkedProjectile proj = NetworkedProjectile(SpawnClientSide(actorClass, spawnPos));
+		proj.networked = false;
+		// Add self as a parameter if we need
+		if (proj) proj.InitializeProjectile();
 	}
 	
 	void CancelIfDifferent(StateLabel newState) {

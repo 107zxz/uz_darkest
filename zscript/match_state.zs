@@ -1,7 +1,3 @@
-
-
-
-
 class MatchState {
 	enum EPhase {
 		PHASE_FIGHT,      
