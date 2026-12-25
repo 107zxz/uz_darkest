@@ -15,7 +15,8 @@ enum MoveFlags {
 	MOVE_NOCANCEL = 32,
 	MOVE_GRAB = 64,
 	MOVE_NOSCREENFREEZE = 128,
-	MOVE_WALLBOUNCE = 256
+	MOVE_WALLBOUNCE = 256,
+	MOVE_PROJECTILE = 512
 }
 
 extend class BaseFighter {
@@ -71,7 +72,8 @@ extend class BaseFighter {
 			
 			freezetics = To60Hz(dmg / 2);
 			Vel = (knockback.X * FRAME_DELTA * -Facing(),0,0);
-			inflictor.Vel += (knockback.X * FRAME_DELTA * Facing(),0,0);
+			if (!(flags & MOVE_PROJECTILE))
+				inflictor.Vel += (knockback.X * FRAME_DELTA * Facing(),0,0);
 			
 			if ((ButtonDown("2") && !inAir) || (TrainingBlock() && flags & MOVE_BLOCKLOW))
 				SetStateLabel('CROUCHBLOCK');
@@ -138,14 +140,9 @@ extend class BaseFighter {
 		else A_Quake(intensity, duration, 0, 20000, "");
 	}
 	
-	bool HitLine(double length, Vector2 offset, int dmg, Name pufftype, Vector2 knockback, Name moveName, int flags = 0, Vector2 selfKnockback = (0,0)) {
-		
-		if (combo && !combo.CanDoMove(moveName))
-			return false;
-		
-		bool blocked;
-		blocked = otherP.ButtonPressed(otherP.bt_left);
-		
+	// Whether the opponent is blocking a hit with these MoveFlags right now
+	bool OpponentBlocks(int flags) {
+		bool blocked = otherP.ButtonPressed(otherP.bt_left);
 		
 		if (flags & MOVE_BLOCKLOW && !otherP.ButtonPressed(BT_BACK))
 			blocked = false;
@@ -157,6 +154,16 @@ extend class BaseFighter {
 		if (!otherP.CanBlockNow()) blocked = false;
 		
 		if (flags & MOVE_UNBLOCKABLE) blocked = false;
+		
+		return blocked;
+	}
+	
+	bool HitLine(double length, Vector2 offset, int dmg, Name pufftype, Vector2 knockback, Name moveName, int flags = 0, Vector2 selfKnockback = (0,0)) {
+		
+		if (combo && !combo.CanDoMove(moveName))
+			return false;
+		
+		bool blocked = OpponentBlocks(flags);
 		
 		if (flags & MOVE_GRAB) {
 			if (otherP.IsBlocking()) return false;
@@ -200,6 +207,22 @@ extend class BaseFighter {
 		}
 		
 		return hitVictim != null;
+	}
+
+	// HitLine for a projectile that touched the opponent. Unlike HitLine the attacker gets no
+	// hitstop, block pushback or cancel window, since they may be far away or doing something else.
+	bool ProjectileHit(vector3 hitPos, int dmg, Name pufftype, Vector2 knockback, Name moveName, int flags = 0) {
+		// Projectiles outlive a KO, so don't let them change the result of a finished round
+		if (Health < MatchState.KO_HEALTH || otherP.Health < MatchState.KO_HEALTH) return false;
+		if (combo && !combo.CanDoMove(moveName)) return false;
+		if (flags & MOVE_NOHITAIR && otherP.inAir) return false;
+		
+		bool blocked = OpponentBlocks(flags);
+		SpawnHitEffect(blocked ? 'BlockPuff' : pufftype, hitPos, otherP);
+		otherP.IAmHit(self, dmg, knockback, blocked, moveName, flags | MOVE_PROJECTILE);
+		
+		superMeter = min(superMeter + dmg * (blocked ? 0.0025 : 0.005), 1.0);
+		return true;
 	}
 
 	void SpawnHitEffect(Name effectType, vector3 effectPos, BaseFighter victim) {

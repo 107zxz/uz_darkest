@@ -68,7 +68,24 @@ class NetworkedProjectile : Actor abstract {
 		SetStateLabel('Spawn');
 	}
 
+	// Called every frame this overlaps the opponent. Usually calls source.ProjectileHit().
+	// Return true to use up the projectile.
+	virtual bool OnContact() { return false; }
+
+	bool TouchingOpponent() {
+		if (!source || !source.otherP) return false;
+		BaseFighter victim = source.otherP;
+		return victim.bSHOOTABLE &&
+			Abs(Pos.X - victim.Pos.X) < Radius + victim.Radius &&
+			Pos.Z < victim.Pos.Z + victim.Height && Pos.Z + Height > victim.Pos.Z;
+	}
+
 	void SimStep() {
+		StepState();
+		if (!bDESTROYED && !expired && TouchingOpponent() && OnContact()) Expire();
+	}
+
+	void StepState() {
 		if (tics == -1) return;
 		if (--tics > 0) return;
 		if (curstate.NextState) SetState(curstate.NextState);
@@ -86,7 +103,9 @@ class NetworkedProjectile : Actor abstract {
 	}
 
 	override void Tick() {
-		if (!networked) Super.Tick();
+		if (networked) return;
+		Super.Tick();
+		if (!bDESTROYED && TouchingOpponent() && OnContact()) Expire();
 	}
 }
 
@@ -117,6 +136,12 @@ class ProjectileTest : NetworkedProjectile {
 	Default {
 		+NOGRAVITY;
 		Scale 0.3;
+		Radius 7;
+		Height 14;
+	}
+
+	override bool OnContact() {
+		return source.ProjectileHit(Pos, HITSTUN_MEDIUM, 'SmashPuff', (0.75,0), '236L');
 	}
 	
 	States {
