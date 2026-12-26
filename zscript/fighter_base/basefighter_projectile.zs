@@ -158,7 +158,7 @@ class ProjectileTest : NetworkedProjectile {
 		SPAWN:
 			TNT1 A 0;
 		Visible:
-			GARL ABCD 3 {SetOrigin(Pos + 3*(bXFLIP ? -1 : 1,0,0),true);}
+			GARL AAABBBCCCDDD 1 {SetOrigin(Pos + 4*(bXFLIP ? -1 : 1,0,0),true);}
 			// GARL ABCD 3 {Vel.X = 3;}
 			Loop;
 	}

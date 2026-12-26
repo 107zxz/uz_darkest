@@ -159,10 +159,13 @@ class Lilya : BaseFighter {
 	Goto IDLE;
 	
 	N5H:
+	LILZ A 4 StartSuper(30, 'SuperPuff', (30, 10));
 	LILZ BBC 4;
 	LILZ D 8 {
-		HitLine(116,(0,14),HITSTUN_HEAVY,'SlashPuff',(3.07,6),'N5H');
+		EndSuperFlash();
+		HitLine(116,(0,14),HITSTUN_HEAVY*3,'SlashPuff',(12,6),'N5H');
 	}
+	LILZ D 1;
 	LILZ EEEF 4;
 	Goto IDLE;
 	

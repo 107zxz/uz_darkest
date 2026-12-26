@@ -203,13 +203,13 @@ class Abbey : BaseFighter {
 	
 	236M:
 	EB26 AAB 5;
-	EB26 C 5;
+	EB26 C 5 SpawnNetworkedProjectile('ProjectileTest', Pos + (0, 0, 32));
 	EB26 DD 5;
 	Goto IDLE;
 	
 	236H:
 	EB26 AAB 5;
-	EB26 C 5;
+	EB26 C 5 SpawnNetworkedProjectile('ProjectileTest', Pos + (0, 0, 32));
 	EB26 DD 5;
 	Goto IDLE;
 	

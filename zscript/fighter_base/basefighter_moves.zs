@@ -192,9 +192,9 @@ extend class BaseFighter {
 				cancelTics = To60Hz(dmg + 8);
 				
 			if (blocked)
-				superMeter += dmg * 0.0025;
-			else
 				superMeter += dmg * 0.005;
+			else
+				superMeter += dmg * 0.01;
 			
 			superMeter = min(superMeter, 1.0);
 		}
